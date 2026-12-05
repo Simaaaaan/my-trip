@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>AMS &amp; Europe Winter Trip (Dec 18–27, 2026) | 互動智能行程手冊</title>
+<style>
+  :root {
+    --bg: #f6f4f0;
+    --surface: #ffffff;
+    --surface-soft: #fbfaf8;
+    --primary: #1b365d;
+    --primary-light: #e8eef5;
+    --accent: #b83a2d;
+    --accent-soft: #fdf2f0;
+    --gold: #b5852b;
+    --gold-soft: #fcf8ee;
+    --green: #245c44;
+    --green-soft: #eef6f2;
+    --text: #1f2933;
+    --text-muted: #52606d;
+    --border: #e2dfd9;
+    --shadow: 0 4px 16px rgba(27, 54, 93, 0.07);
+    --radius: 14px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "PingFang TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding-bottom: 90px;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #162b49 0%, #24477a 60%, #8c2d23 100%);
+    color: #fff;
+    padding: 24px 20px 22px;
+  }
+
+  .hero-inner {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+
+  .hero h1 {
+    margin: 0 0 6px;
+    font-size: clamp(22px, 4.5vw, 30px);
+    font-weight: 700;
+  }
+
+  .hero-sub {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    opacity: 0.92;
+  }
+
+  .flight-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .flight-pill {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    flex: 1 1 240px;
+  }
+
+  .flight-pill strong {
+    color: #ffd98e;
+    display: block;
+    font-size: 11.5px;
+    margin-bottom: 2px;
+  }
+
+  .nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  }
+
+  .nav-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-inner::-webkit-scrollbar { display: none; }
+
+  .nav-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .nav-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .control-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .control-info {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .control-info strong {
+    color: var(--primary);
+    display: block;
+    font-size: 14.5px;
+  }
+
+  .control-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-accent {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-outline {
+    background: var(--surface-soft);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .ai-toast {
+    display: none;
+    background: #1b365d;
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    font-size: 13.5px;
+    box-shadow: 0 6px 20px rgba(27,54,93,0.2);
+  }
+
+  .day-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .day-strip::-webkit-scrollbar { display: none; }
+
+  .day-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .day-chip.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .day-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .day-header {
+    background: var(--primary-light);
+    padding: 14px 16px;
+    border-bottom: 1px solid #d5e0ed;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .day-header-left h2 {
+    margin: 0;
+    font-size: 16.5px;
+    color: var(--primary);
+  }
+
+  .day-theme {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .region-tag {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--primary);
+    border: 1px solid #c7d6ea;
+  }
+
+  .weather-box {
+    margin: 12px 16px 4px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .weather-good {
+    background: var(--green-soft);
+    border: 1px solid #bfe0cf;
+    color: #194532;
+  }
+
+  .weather-warn {
+    background: var(--gold-soft);
+    border: 1px solid #ebd59e;
+    color: #6b480b;
+  }
+
+  .weather-bad {
+    background: var(--accent-soft);
+    border: 1px solid #f2c0ba;
+    color: #7d2219;
+  }
+
+  .weather-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 260px;
+  }
+
+  .weather-icon {
+    font-size: 24px;
+    line-height: 1;
+  }
+
+  .weather-advice {
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .weather-source {
+    font-size: 11px;
+    opacity: 0.8;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .timeline {
+    padding: 10px 16px 16px;
+  }
+
+  .stop-item {
+    position: relative;
+    padding: 14px 0 14px 22px;
+    border-left: 2px solid #d5e0ed;
+  }
+
+  .stop-item:last-child {
+    border-left-color: transparent;
+    padding-bottom: 4px;
+  }
+
+  .stop-dot {
+    position: absolute;
+    left: -7px;
+    top: 18px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px var(--primary);
+  }
+
+  .stop-dot.food { background: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .stop-dot.xmas { background: var(--green); box-shadow: 0 0 0 2px var(--green); }
+
+  .stop-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .stop-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .stop-time {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .stop-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .stop-badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-weight: 600;
+  }
+
+  .badge-xmas { background: var(--green-soft); color: var(--green); }
+  .badge-food { background: var(--accent-soft); color: var(--accent); }
+  .badge-spot { background: var(--primary-light); color: var(--primary); }
+  .badge-indoor { background: #eef2ff; color: #3730a3; }
+
+  .btn-delete {
+    background: #fff0ef;
+    color: #b83a2d;
+    border: 1px solid #f3c6c2;
+    border-radius: 7px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-delete:hover {
+    background: #b83a2d;
+    color: #fff;
+  }
+
+  .stop-meta {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin: 6px 0 8px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 5px 12px;
+    background: var(--surface-soft);
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 1px solid #eceae4;
+  }
+
+  .stop-note {
+    font-size: 13px;
+    color: #334e68;
+    margin: 0 0 9px;
+  }
+
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 8px;
+  }
+
+  .btn-map { background: var(--primary); color: #fff; }
+  .btn-web { background: var(--surface); color: var(--primary); border: 1px solid #c7d6ea; }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    background: var(--surface);
+    width: 100%;
+    max-width: 500px;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.22);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-box h3 {
+    margin: 0 0 6px;
+    color: var(--primary);
+    font-size: 18px;
+  }
+
+  .modal-box p {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .form-group {
+    margin-bottom: 12px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .section-panel { display: none; }
+  .section-panel.active { display: block; }
+
+  .place-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .place-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .place-card h3 { margin: 6px 0; font-size: 15.5px; color: var(--primary); }
+  .place-card p { font-size: 12.5px; color: var(--text-muted); margin: 3px 0; }
+
+  .fab-add {
+    position: fixed;
+    right: 18px;
+    bottom: 20px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 13px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(184, 58, 45, 0.38);
+    cursor: pointer;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  @media (max-width: 600px) {
+    .stop-meta { grid-template-columns: 1fr; }
+    .control-panel { flex-direction: column; align-items: stretch; }
+    .control-actions { justify-content: space-between; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">🤖 AI 動態排程 × 實時天氣評估 · 手機／平板版</div>
+    <h1>AMS (Dec 18–27, 2026) with B &lt;3</h1>
+    <p class="hero-sub">支援隨時新增／刪減地點，AI 自動按城市順路度與聖誕閉市日重排時間軸，並結合天氣預報判斷行程適宜度</p>
+    <div class="flight-pills">
+      <div class="flight-pill">
+        <strong>去程 · Dec 18 (Fri)</strong>
+        CX271 · 23:30 HKG → Dec 19 06:40 AMS
+      </div>
+      <div class="flight-pill">
+        <strong>回程 · Dec 26 (Sat)</strong>
+        CX270 · 12:20 AMS → Dec 27 07:15 HKG
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-bar">
+  <div class="nav-inner">
+    <button class="nav-btn active" data-tab="itinerary" onclick="switchTab('itinerary', this)">📅 智能每日行程</button>
+    <button class="nav-btn" data-tab="places" onclick="switchTab('places', this)">📍 景點庫（一鍵加入行程）</button>
+    <button class="nav-btn" data-tab="weather-guide" onclick="switchTab('weather-guide', this)">🌦️ 各地天氣與室內外建議</button>
+  </div>
+</nav>
+
+<main class="container">
+
+  <section id="tab-itinerary" class="section-panel active">
+    <div class="control-panel">
+      <div class="control-info">
+        <strong>✨ AI 智能行程引擎已就緒</strong>
+        <span id="weatherStatusText">已載入當地 12 月冬季氣候基準，可隨時按「更新天氣」同步 Open-Meteo 預報。</span>
+      </div>
+      <div class="control-actions">
+        <button class="btn-accent" onclick="openAddModal()">➕ 新增行程地點</button>
+        <button class="btn-primary" onclick="aiReoptimizeAll(true)">🤖 AI 重新順路重排</button>
+        <button class="btn-outline" onclick="refreshAllWeather(true)">🔄 更新天氣</button>
+        <button class="btn-outline" onclick="resetDefaultPlan()">↺ 還原預設</button>
+      </div>
+    </div>
+
+    <div id="aiToast" class="ai-toast"></div>
+
+    <div class="day-strip" id="dayStrip"></div>
+    <div id="itineraryContainer"></div>
+  </section>
+
+  <section id="tab-places" class="section-panel">
+    <div class="control-panel">
+      <div class="control-info">
+        <strong>📍 試算表原始清單與備選景點庫</strong>
+        <span>點擊「➕ 加入行程並 AI 重排」，系統會自動把景點分配到最順路的日子並重算時間。</span>
+      </div>
+      <button class="btn-accent" onclick="openAddModal()">➕ 自訂新地點</button>
+    </div>
+    <div class="place-grid" id="libraryGrid"></div>
+  </section>
+
+  <section id="tab-weather-guide" class="section-panel">
+    <div class="day-card" style="padding:18px;">
+      <h2 style="margin-top:0; color:var(--primary);">🌦️ 天氣自動獲取與行程適宜度判斷機制</h2>
+      <p style="font-size:13.5px; color:var(--text-muted);">
+        支援連接 <strong>Open-Meteo 氣象 API</strong>（無需金鑰）獲取阿姆斯特丹、馬斯特里赫特、紐倫堡、巴黎、鹿特丹／海牙／烏特勒支的預報；若網路受限或超出預報天數，則自動使用當地 12 月下旬氣候基準：
+      </p>
+      <ul style="font-size:13.5px; color:var(--text); line-height:1.7;">
+        <li><strong>☀️ 乾爽晴朗（降水機率 &lt; 40%）：</strong>判定為「✅ 天氣適合當日行程」，適合安排戶外景點與露天聖誕市集。</li>
+        <li><strong>🌧️ 降雨／濕冷（降水機率 ≥ 40% 且含戶外點）：</strong>自動提示「⚠️ 戶外行程需備案」，建議優先安排 RAI 冬季樂園、法肯堡地下洞穴市集（恆溫 12°C）、梵谷博物館或莫瑞泰斯美術館。</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<button class="fab-add" onclick="openAddModal()">➕ 新增地點</button>
+
+<div class="modal-backdrop" id="addModal">
+  <div class="modal-box">
+    <h3>➕ 新增行程地點（AI 自動排程）</h3>
+    <p>輸入想去的景點或餐廳，AI 會根據「城市地理位置」自動插入最適合的日子並重新計算整日時間表。</p>
+    
+    <div class="form-group">
+      <label>地點名稱 *</label>
+      <input type="text" id="inpName" placeholder="例如：羅浮宮、羊角村、聖誕市集...">
+    </div>
+
+    <div class="form-group">
+      <label>所在城市 *</label>
+      <select id="inpCity">
+        <option value="Amsterdam">🇳🇱 阿姆斯特丹 (Amsterdam)</option>
+        <option value="Maastricht">🇳🇱 馬斯特里赫特 / 法肯堡 (Maastricht / Valkenburg)</option>
+        <option value="Nuremberg">🇩🇪 紐倫堡 (Nuremberg)</option>
+        <option value="Paris">🇫🇷 巴黎 (Paris)</option>
+        <option value="Rotterdam">🇳🇱 鹿特丹 / 海牙 / 烏特勒支 (Rotterdam / Den Haag / Utrecht)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>類型 &amp; 室內外屬性 *</label>
+      <select id="inpType">
+        <option value="spot|outdoor">🏞️ 戶外景點 / 拍照地標</option>
+        <option value="spot|indoor">🏛️ 室內博物館 / 商場 / 室內樂園</option>
+        <option value="xmas|outdoor">🎄 露天聖誕市集</option>
+        <option value="xmas|indoor">🕯️ 室內 / 洞穴聖誕市集</option>
+        <option value="food|indoor">🍽️ 餐廳 / 咖啡廳</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>指定日期</label>
+      <select id="inpDay">
+        <option value="auto">🤖 AI 自動判斷最佳日子與順路順序</option>
+        <option value="day2">Day 2 · 12/19 (阿姆斯特丹市區)</option>
+        <option value="day3">Day 3 · 12/20 (阿姆斯特丹周邊)</option>
+        <option value="day4">Day 4 · 12/21 (荷蘭南部市集)</option>
+        <option value="day5">Day 5 · 12/22 (德國紐倫堡)</option>
+        <option value="day6">Day 6 · 12/23 (法國巴黎市區)</option>
+        <option value="day7">Day 7 · 12/24 (巴黎迪士尼)</option>
+        <option value="day8">Day 8 · 12/25 (鹿特丹 / 海牙 / 烏特勒支)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>預計停留時間（小時）</label>
+      <select id="inpDuration">
+        <option value="1">1 小時</option>
+        <option value="1.5" selected>1.5 小時</option>
+        <option value="2">2 小時</option>
+        <option value="3">3 小時</option>
+        <option value="4">4 小時以上</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>備註（選填）</label>
+      <input type="text" id="inpNote" placeholder="例如：必買手信、需提前訂位...">
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeAddModal()">取消</button>
+      <button class="btn-accent" onclick="submitNewPlace()">確認新增並 AI 重排</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const CITIES = {
+    Amsterdam: { name: "阿姆斯特丹", lat: 52.3676, lon: 4.9041, defaultDay: "day2", winterAvg: { temp: "3°C ~ 7°C", rainProb: 55, code: 61, desc: "冬季多雲偶有微雨" } },
+    Maastricht: { name: "馬斯特里赫特/法肯堡", lat: 50.8514, lon: 5.6910, defaultDay: "day4", winterAvg: { temp: "2°C ~ 6°C", rainProb: 45, code: 3, desc: "陰天微涼，洞穴內恆溫 12°C" } },
+    Nuremberg: { name: "紐倫堡", lat: 49.4521, lon: 11.0767, defaultDay: "day5", winterAvg: { temp: "-1°C ~ 4°C", rainProb: 35, code: 71, desc: "乾冷微霜，具聖誕氛圍" } },
+    Paris: { name: "巴黎", lat: 48.8566, lon: 2.3522, defaultDay: "day6", winterAvg: { temp: "3°C ~ 8°C", rainProb: 40, code: 2, desc: "多雲時晴，晚間較涼" } },
+    Rotterdam: { name: "鹿特丹/海牙/烏特勒支", lat: 51.9244, lon: 4.4777, defaultDay: "day8", winterAvg: { temp: "3°C ~ 7°C", rainProb: 50, code: 61, desc: "海風微濕冷，建議室內外搭配" } }
+  };
+
+  const DEFAULT_DAYS = [
+    {
+      id: "day1", label: "Day 1 (12/18)", title: "Day 1 · 12月18日 (週五) — 出發前往荷蘭",
+      city: "Amsterdam", dateStr: "2026-12-18", startHour: 23.5,
+      items: [
+        { id: "d1-1", title: "國泰航空 CX271 香港起飛 → AMS", city: "Amsterdam", category: "spot", env: "indoor", duration: 14, hours: "23:30 – 次日 06:40", address: "HKG → Amsterdam Airport Schiphol", note: "長途夜航，機上休息調整時差。", web: "" }
+      ]
+    },
+    {
+      id: "day2", label: "Day 2 (12/19)", title: "Day 2 · 12月19日 (週六) — 阿姆斯特丹市中心與夜景",
+      city: "Amsterdam", dateStr: "2026-12-19", startHour: 9.5,
+      items: [
+        { id: "d2-1", title: "The Pancake Bakery 荷蘭傳統煎餅", city: "Amsterdam", category: "food", env: "indoor", duration: 1.5, hours: "09:00 – 21:30", address: "Prinsengracht 191, Amsterdam", note: "運河旁百年老店，推薦培根起司大煎餅與小鬆餅。", web: "https://pancake.nl/en/" },
+        { id: "d2-2", title: "Manneken Pis 薯條 & 紅燈秘密博物館", city: "Amsterdam", category: "spot", env: "indoor", duration: 2, hours: "10:00 – 00:00", address: "Damrak 41 / Oudezijds Achterburgwal 60h", note: "中央車站步行圈內，先買荷蘭美乃滋薯條再參觀紅燈博物館。", web: "https://www.redlightsecrets.com/" },
+        { id: "d2-3", title: "梵谷博物館 (Van Gogh Museum)", city: "Amsterdam", category: "spot", env: "indoor", duration: 2.5, hours: "09:00 – 18:00 (需預約)", address: "Museumplein 6, Amsterdam", note: "務必提前網上預約入場時段，館外廣場亦有聖誕市集。", web: "https://www.vangoghmuseum.nl/" },
+        { id: "d2-4", title: "The Seafood Bar 海鮮拼盤晚餐", city: "Amsterdam", category: "food", env: "indoor", duration: 1.5, hours: "12:00 – 23:00", address: "Van Baerlestraat 5, Amsterdam", note: "就在博物館區旁，招牌海鮮拼盤建議提前訂位。", web: "https://www.theseafoodbar.com/" },
+        { id: "d2-5", title: "A'dam Lookout 高空觀景台夜景", city: "Amsterdam", category: "spot", env: "outdoor", duration: 1.5, hours: "10:00 – 22:00", address: "Overhoeksplein 5, Amsterdam", note: "搭免費渡輪 F3 過河，俯瞰阿姆斯特丹運河夜景。", web: "https://www.adamlookout.com/" }
+      ]
+    },
+    {
+      id: "day3", label: "Day 3 (12/20)", title: "Day 3 · 12月20日 (週日) — 風車村、冬季樂園 & Pesca",
+      city: "Amsterdam", dateStr: "2026-12-20", startHour: 9.5,
+      items: [
+        { id: "d3-1", title: "桑斯安斯風車村 (Zaanse Schans)", city: "Amsterdam", category: "spot", env: "outdoor", duration: 3, hours: "全天開放 (工坊 09:00–17:00)", address: "Schansend 7, Zaandam", note: "火車 17 分鐘即達，參觀木屐工坊、起司農場與河畔風車。", web: "" },
+        { id: "d3-2", title: "阿姆斯特丹 RAI 冬季樂園", city: "Amsterdam", category: "xmas", env: "indoor", duration: 3.5, hours: "12/17–1/2 · 09:00–23:00", address: "Europaplein 24, Amsterdam", note: "55,000㎡ 室內外冰雪樂園、真雪滑梯與摩天輪，不受雨天影響。", web: "https://www.hetamsterdamsewinterparadijs.nl/" },
+        { id: "d3-3", title: "Pesca – Theatre of Fish 魚市場餐廳", city: "Amsterdam", category: "food", env: "indoor", duration: 2, hours: "17:00 – 23:00", address: "Rozengracht 133, Amsterdam", note: "現場挑選當日冰鮮漁獲烹調，需提前網上訂位。", web: "https://pesca.restaurant/" }
+      ]
+    },
+    {
+      id: "day4", label: "Day 4 (12/21)", title: "Day 4 · 12月21日 (週一) — 荷蘭南部雙聖誕市集",
+      city: "Maastricht", dateStr: "2026-12-21", startHour: 11.5,
+      items: [
+        { id: "d4-1", title: "法肯堡地下石灰岩洞穴聖誕市集", city: "Maastricht", category: "xmas", env: "indoor", duration: 3, hours: "11/13–12/30 (12/25休) · 11:00–19:00", address: "Cauberg 4, Valkenburg", note: "洞穴內恆溫 12°C 完全無懼風雨，需先預購指定時段門票。", web: "https://www.christmastownvalkenburg.com/" },
+        { id: "d4-2", title: "馬斯特里赫特 Vrijthof 廣場聖誕市集", city: "Maastricht", category: "xmas", env: "outdoor", duration: 3, hours: "11/27–12/27 · 10:00–00:00", address: "Vrijthof, Maastricht", note: "距離法肯堡火車僅 11 分鐘，傍晚摩天輪與溜冰場點燈最浪漫。", web: "https://www.magischmaastrichtvrijthof.nl/" }
+      ]
+    },
+    {
+      id: "day5", label: "Day 5 (12/22)", title: "Day 5 · 12月22日 (週二) — 德國紐倫堡聖誕市集",
+      city: "Nuremberg", dateStr: "2026-12-22", startHour: 11.0,
+      items: [
+        { id: "d5-1", title: "紐倫堡聖誕市集 (Christkindlesmarkt)", city: "Nuremberg", category: "xmas", env: "outdoor", duration: 5, hours: "11/27–12/24 (14:00閉市) · 10:00–21:00", address: "Hauptmarkt, 90403 Nürnberg", note: "趕在 12/24 閉市前朝聖！必吃紐倫堡三根小香腸與傳統薑餅。", web: "https://www.christkindlesmarkt.de/en/" }
+      ]
+    },
+    {
+      id: "day6", label: "Day 6 (12/23)", title: "Day 6 · 12月23日 (週三) — 巴黎鐵塔、精品咖啡與夜遊船",
+      city: "Paris", dateStr: "2026-12-23", startHour: 14.5,
+      items: [
+        { id: "d6-1", title: "La Manufacture de Café Alain Ducasse", city: "Paris", category: "food", env: "indoor", duration: 1.5, hours: "08:30 – 19:00", address: "12 Rue Saint-Sabin, 75011 Paris", note: "必試絲滑香草冰淇淋配特選精品濃縮咖啡 (Affogato)。", web: "https://www.ducasse-paris.com/" },
+        { id: "d6-2", title: "艾菲爾鐵塔 (Tour Eiffel)", city: "Paris", category: "spot", env: "outdoor", duration: 2, hours: "09:30 – 00:45", address: "Av. Gustave Eiffel, 75007 Paris", note: "日落後每整點閃燈 5 分鐘，夏樂宮平台拍攝最佳。", web: "https://www.toureiffel.paris/en" },
+        { id: "d6-3", title: "塞納河夜景遊船 (Bateaux Parisiens)", city: "Paris", category: "spot", env: "indoor", duration: 1.5, hours: "10:30 – 22:00", address: "Port de la Bourdonnais, Paris", note: "鐵塔腳下碼頭登船，暖氣玻璃船艙欣賞兩岸古蹟夜景。", web: "https://www.bateauxparisiens.com/" }
+      ]
+    },
+    {
+      id: "day7", label: "Day 7 (12/24)", title: "Day 7 · 12月24日 (平安夜) — 巴黎迪士尼 & 返回荷蘭",
+      city: "Paris", dateStr: "2026-12-24", startHour: 9.5,
+      items: [
+        { id: "d7-1", title: "巴黎迪士尼樂園 (Disneyland Paris)", city: "Paris", category: "xmas", env: "outdoor", duration: 8.5, hours: "09:30 – 21:00/22:00", address: "Bd de Parc, 77700 Coupvray", note: "聖誕限定飄雪巡遊與城堡燈光秀，傍晚搭 Eurostar 返回荷蘭。", web: "https://www.disneylandparis.com/" }
+      ]
+    },
+    {
+      id: "day8", label: "Day 8 (12/25)", title: "Day 8 · 12月25日 (聖誕節) — 鹿特丹、海牙 Miffy 與烏特勒支",
+      city: "Rotterdam", dateStr: "2026-12-25", startHour: 12.0,
+      items: [
+        { id: "d8-1", title: "鹿特丹 Little V Rotterdam 越南料理", city: "Rotterdam", category: "food", env: "indoor", duration: 1.5, hours: "12:00 – 22:00 (聖誕節請先確認)", address: "Grotekerkplein 109, Rotterdam", note: "人氣越式河粉與春捲，順道打卡方塊屋。", web: "https://www.littlev.nl/rotterdam/" },
+        { id: "d8-2", title: "海牙莫瑞泰斯皇家美術館 (買 Miffy)", city: "Rotterdam", category: "spot", env: "indoor", duration: 1.5, hours: "10:00 – 18:00 (聖誕節照常開放)", address: "Plein 29, Den Haag", note: "欣賞《戴珍珠耳環的少女》並入手美術館限定 Miffy 聯名玩偶。", web: "https://www.mauritshuis.nl/en/" },
+        { id: "d8-3", title: "海牙汽車博物館 (Louwman Museum)", city: "Rotterdam", category: "spot", env: "indoor", duration: 2, hours: "10:00 – 17:00 (⚠️ 12/25閉館，可調至12/20)", address: "Leidsestraatweg 57, Den Haag", note: "館藏 275 輛經典名車（注意：12/25 聖誕節當日休館）。", web: "https://www.louwmanmuseum.nl/en/" },
+        { id: "d8-4", title: "烏特勒支主教堂廣場 & 冬季燈光活動", city: "Rotterdam", category: "xmas", env: "outdoor", duration: 2, hours: "全天開放 (城堡燈光夜 17:00–22:00)", address: "Domplein, Utrecht", note: "Miffy 故鄉，搭火車 27 分鐘即可返回阿姆斯特丹。", web: "" }
+      ]
+    },
+    {
+      id: "day9", label: "Day 9 (12/26)", title: "Day 9 · 12月26日 (週六) — 返回香港",
+      city: "Amsterdam", dateStr: "2026-12-26", startHour: 9.0,
+      items: [
+        { id: "d9-1", title: "AMS 史基浦機場退稅 & CX270 返港", city: "Amsterdam", category: "spot", env: "indoor", duration: 3.5, hours: "12:20 起飛 → Dec 27 07:15 抵港", address: "Amsterdam Airport Schiphol", note: "建議提早 3 小時到機場辦理 EU 退稅與登機。", web: "" }
+      ]
+    }
+  ];
+
+  const EXTRA_LIBRARY = [
+    { title: "羊角村 (Giethoorn)（備選：可去可唔去）", city: "Amsterdam", category: "spot", env: "outdoor", duration: 4, hours: "全天開放 (冬季租船至16:00)", address: "Binnenpad, Giethoorn", note: "單程車程約 2 小時，冬季運河靜謐但較冷。", web: "" },
+    { title: "羅浮宮博物館 (Musée du Louvre)", city: "Paris", category: "spot", env: "indoor", duration: 3, hours: "09:00 – 18:00 (週二閉館)", address: "Rue de Rivoli, 75001 Paris", note: "雨天或寒冷天氣的絕佳室內替代方案，需預約時段。", web: "https://www.louvre.fr/" },
+    { title: "阿姆斯特丹運河遊船 (Canal Cruise)", city: "Amsterdam", category: "spot", env: "indoor", duration: 1.5, hours: "10:00 – 22:00", address: "Stationsplein, Amsterdam", note: "12月適逢 Amsterdam Light Festival 燈光節，夜晚搭船賞燈極美。", web: "" },
+    { title: "科隆大教堂聖誕市集 (Cologne)", city: "Nuremberg", category: "xmas", env: "outdoor", duration: 3, hours: "11:00 – 21:00 (12/23結束)", address: "Roncalliplatz, Köln", note: "若覺得紐倫堡太遠，可改去車程僅 2.5 小時的科隆市集。", web: "" }
+  ];
+
+  let tripDays = [];
+  try {
+    const saved = localStorage.getItem("ams_trip_v3");
+    tripDays = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_DAYS));
+  } catch (e) {
+    tripDays = JSON.parse(JSON.stringify(DEFAULT_DAYS));
+  }
+
+  let weatherCache = {};
+  let activeDayFilter = "all";
+
+  function savePlan() {
+    try { localStorage.setItem("ams_trip_v3", JSON.stringify(tripDays)); } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("aiToast");
+    if (!el) return;
+    el.innerHTML = msg;
+    el.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 5000);
+  }
+
+  function formatHour(num) {
+    const h = Math.floor(num) % 24;
+    const m = Math.round((num - Math.floor(num)) * 60);
+    return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+  }
+
+  function aiReoptimizeDay(day) {
+    if (!day.items || day.items.length === 0) return;
+    if (day.id === "day1" || day.id === "day9") {
+      day.items.forEach(it => { it.computedTime = day.id === "day1" ? "23:30" : "09:00"; });
+      return;
+    }
+    const weight = (item) => {
+      const t = (item.title || "").toLowerCase();
+      if (t.includes("pancake") || t.includes("早餐")) return 1;
+      if (t.includes("風車") || t.includes("迪士尼") || t.includes("洞穴")) return 2;
+      if (item.category === "food" && (t.includes("little v") || t.includes("薯條"))) return 3;
+      if (item.category === "spot" && !t.includes("lookout") && !t.includes("遊船")) return 4;
+      if (item.category === "xmas") return 5;
+      if (item.category === "food") return 6;
+      if (t.includes("lookout") || t.includes("遊船") || t.includes("燈光")) return 7;
+      return 4.5;
+    };
+    day.items.sort((a, b) => weight(a) - weight(b));
+    let cursor = day.startHour || 9.5;
+    day.items.forEach((item, idx) => {
+      if (item.category === "food" && idx > 0 && cursor < 12.0) cursor = 12.0;
+      if (item.category === "food" && idx >= 2 && cursor < 18.0) cursor = 18.0;
+      item.computedTime = formatHour(cursor);
+      cursor += (parseFloat(item.duration) || 1.5) + 0.35;
+    });
+  }
+
+  window.aiReoptimizeAll = function(notify) {
+    tripDays.forEach(day => aiReoptimizeDay(day));
+    savePlan();
+    renderAll();
+    if (notify) {
+      showToast("🤖 <strong>AI 已重新規劃完成：</strong>已按順路邏輯與交通緩衝自動重算每日時間！");
+    }
+  };
+
+  function decodeWMO(code) {
+    if (code === 0) return "晴朗無雲";
+    if (code <= 3) return "晴時多雲";
+    if (code <= 48) return "有霧微涼";
+    if (code <= 67) return "有雨濕冷";
+    if (code <= 77) return "降雪寒冷";
+    return "陣雨強風";
+  }
+
+  async function fetchCityWeather(cityKey, dateStr) {
+    const city = CITIES[cityKey] || CITIES.Amsterdam;
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.daily && Array.isArray(data.daily.time)) {
+          const idx = data.daily.time.indexOf(dateStr);
+          if (idx !== -1) {
+            return {
+              isLive: true,
+              temp: `${Math.round(data.daily.temperature_2m_min[idx])}°C ~ ${Math.round(data.daily.temperature_2m_max[idx])}°C`,
+              rainProb: data.daily.precipitation_probability_max[idx] ?? 30,
+              code: data.daily.weathercode[idx],
+              desc: decodeWMO(data.daily.weathercode[idx])
+            };
+          }
+        }
+      }
+    } catch (e) {}
+    return { isLive: false, ...city.winterAvg };
+  }
+
+  function evaluateSuitability(weather, day) {
+    const outdoorItems = day.items.filter(i => i.env === "outdoor");
+    const hasOutdoor = outdoorItems.length > 0;
+    const rain = weather.rainProb;
+    if (rain >= 55 && hasOutdoor) {
+      return {
+        cls: "weather-bad", icon: "🌧️",
+        verdict: `⚠️ 降雨機率較高 (${rain}%) · 戶外行程需備案`,
+        tip: `當日包含戶外點（${outdoorItems.map(i => (i.title || "").split(" ")[0]).join("、")}），建議攜帶防水外套或優先安排室內場館。`
+      };
+    }
+    if (rain >= 40 && hasOutdoor) {
+      return {
+        cls: "weather-warn", icon: "⛅",
+        verdict: `⚡ 局部微雨可能 (${rain}%) · 建議彈性調整`,
+        tip: `氣溫 ${weather.temp}（${weather.desc}），戶外景點建議集中在白天乾爽時段。`
+      };
+    }
+    return {
+      cls: "weather-good", icon: weather.code >= 70 ? "❄️" : "☀️",
+      verdict: `✅ 天氣適合當日行程（降水機率 ${rain}%）`,
+      tip: `氣溫 ${weather.temp}（${weather.desc}），可按目前排程順利進行！`
+    };
+  }
+
+  window.refreshAllWeather = async function(notify) {
+    const statusEl = document.getElementById("weatherStatusText");
+    if (statusEl) statusEl.textContent = "⏳ 正在同步各地天氣資訊...";
+    for (const day of tripDays) {
+      weatherCache[day.id] = await fetchCityWeather(day.city, day.dateStr);
+    }
+    const sample = weatherCache["day2"];
+    if (statusEl) {
+      statusEl.textContent = sample && sample.isLive
+        ? "✅ 已同步 Open-Meteo 實時氣象預報，並自動評估每日行程適宜度。"
+        : "✅ 已載入當地 12 月下旬冬季氣候基準（隨時可點擊「更新天氣」重試連線）。";
+    }
+    renderAll();
+    if (notify) showToast("🌦️ <strong>天氣與適宜度已更新！</strong>");
+  };
+
+  window.setDayFilter = function(id) {
+    activeDayFilter = id;
+    renderAll();
+  };
+
+  window.switchTab = function(tabId, btn) {
+    document.querySelectorAll(".section-panel").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+    const target = document.getElementById("tab-" + tabId);
+    if (target) target.classList.add("active");
+    const activeBtn = btn || document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
+    if (activeBtn) activeBtn.classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.deleteItem = function(dayId, itemId) {
+    const day = tripDays.find(d => d.id === dayId);
+    if (!day) return;
+    const target = day.items.find(i => i.id === itemId);
+    day.items = day.items.filter(i => i.id !== itemId);
+    aiReoptimizeDay(day);
+    savePlan();
+    renderAll();
+    showToast(`🗑️ 已移除「<strong>${target ? target.title : ""}</strong>」，AI 已自動重算時間與天氣評估！`);
+  };
+
+  window.openAddModal = function() {
+    const m = document.getElementById("addModal");
+    if (m) m.classList.add("open");
+  };
+
+  window.closeAddModal = function() {
+    const m = document.getElementById("addModal");
+    if (m) m.classList.remove("open");
+  };
+
+  window.submitNewPlace = function() {
+    const nameEl = document.getElementById("inpName");
+    const title = nameEl ? nameEl.value.trim() : "";
+    if (!title) {
+      alert("請輸入地點名稱！");
+      return;
+    }
+    const city = document.getElementById("inpCity").value;
+    const [category, env] = document.getElementById("inpType").value.split("|");
+    const dayChoice = document.getElementById("inpDay").value;
+    const duration = parseFloat(document.getElementById("inpDuration").value) || 1.5;
+    const note = document.getElementById("inpNote").value.trim() || "自訂新增行程點，出發前建議再次確認當日營業狀態。";
+
+    const targetDayId = dayChoice === "auto" ? (CITIES[city]?.defaultDay || "day2") : dayChoice;
+    const day = tripDays.find(d => d.id === targetDayId) || tripDays[1];
+
+    day.items.push({
+      id: "custom-" + Date.now(),
+      title, city, category, env, duration,
+      hours: "請參閱 Google 地圖即時營業資訊",
+      address: CITIES[city]?.name || city,
+      note, web: ""
+    });
+
+    aiReoptimizeDay(day);
+    savePlan();
+    window.closeAddModal();
+    nameEl.value = "";
+    document.getElementById("inpNote").value = "";
+    window.switchTab("itinerary");
+    window.setDayFilter(day.id);
+    showToast(`✨ 已新增「<strong>${title}</strong>」至 <strong>${day.label}</strong>，AI 已自動重排！`);
+  };
+
+  window.quickAddByIndex = function(idx) {
+    const list = getAllLibraryItems();
+    const item = list[idx];
+    if (!item) return;
+    const targetDayId = CITIES[item.city]?.defaultDay || "day2";
+    const day = tripDays.find(d => d.id === targetDayId) || tripDays[1];
+    day.items.push({ ...item, id: "lib-" + Date.now() });
+    aiReoptimizeDay(day);
+    savePlan();
+    window.switchTab("itinerary");
+    window.setDayFilter(day.id);
+    showToast(`✨ 已將「<strong>${item.title}</strong>」加入 <strong>${day.label}</strong> 並自動重排！`);
+  };
+
+  window.resetDefaultPlan = function() {
+    if (!confirm("確定要還原回預設的 9 日行程嗎？")) return;
+    tripDays = JSON.parse(JSON.stringify(DEFAULT_DAYS));
+    window.aiReoptimizeAll(false);
+    showToast("↺ 已還原為預設完整行程！");
+  };
+
+  function getAllLibraryItems() {
+    const allPresets = [];
+    DEFAULT_DAYS.forEach(d => {
+      if (d.id === "day1" || d.id === "day9") return;
+      d.items.forEach(it => allPresets.push(it));
+    });
+    EXTRA_LIBRARY.forEach(it => allPresets.push(it));
+    return allPresets;
+  }
+
+  function renderDayStrip() {
+    const strip = document.getElementById("dayStrip");
+    if (!strip) return;
+    let html = `<button class="day-chip ${activeDayFilter === 'all' ? 'active' : ''}" onclick="setDayFilter('all')">全部日子</button>`;
+    tripDays.forEach(d => {
+      html += `<button class="day-chip ${activeDayFilter === d.id ? 'active' : ''}" onclick="setDayFilter('${d.id}')">${d.label}</button>`;
+    });
+    strip.innerHTML = html;
+  }
+
+  function renderItinerary() {
+    const container = document.getElementById("itineraryContainer");
+    if (!container) return;
+    let html = "";
+    tripDays.forEach(day => {
+      if (activeDayFilter !== "all" && activeDayFilter !== day.id) return;
+      const cityInfo = CITIES[day.city] || CITIES.Amsterdam;
+      const weather = weatherCache[day.id] || { isLive: false, ...cityInfo.winterAvg };
+      const suit = evaluateSuitability(weather, day);
+
+      html += `
+        <article class="day-card">
+          <div class="day-header">
+            <div class="day-header-left">
+              <h2>${day.title}</h2>
+              <div class="day-theme">共 ${day.items.length} 個行程點 · AI 已按順路順序排列</div>
+            </div>
+            <span class="region-tag">📍 ${cityInfo.name}</span>
+          </div>
+
+          <div class="weather-box ${suit.cls}">
+            <div class="weather-main">
+              <span class="weather-icon">${suit.icon}</span>
+              <div>
+                <div class="weather-advice">${suit.verdict} · 氣溫 ${weather.temp}</div>
+                <div>${suit.tip}</div>
+                <span class="weather-source">天氣資訊：${weather.isLive ? "Open-Meteo 實時預報" : "12月下旬氣候基準"}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline">
+            ${day.items.length === 0 ? `<p style="color:var(--text-muted); font-size:13.5px;">此日暫無行程，點擊「➕ 新增行程地點」可隨時加入並自動排程。</p>` : ""}
+            ${day.items.map(item => `
+              <div class="stop-item">
+                <div class="stop-dot ${item.category === 'food' ? 'food' : item.category === 'xmas' ? 'xmas' : ''}"></div>
+                <div class="stop-top">
+                  <div class="stop-title-group">
+                    <span class="stop-time">${item.computedTime || "09:30"}</span>
+                    <span class="stop-title">${item.title}</span>
+                    <span class="stop-badge ${item.category === 'food' ? 'badge-food' : item.category === 'xmas' ? 'badge-xmas' : 'badge-spot'}">
+                      ${item.category === 'food' ? '美食' : item.category === 'xmas' ? '聖誕限定' : '景點'}
+                    </span>
+                    <span class="stop-badge badge-indoor">${item.env === 'indoor' ? '🏠 室內/不怕雨' : '🌤️ 戶外'}</span>
+                  </div>
+                  ${(day.id !== 'day1' && day.id !== 'day9') ? `<button class="btn-delete" onclick="deleteItem('${day.id}', '${item.id}')">🗑️ 刪減</button>` : ''}
+                </div>
+                <div class="stop-meta">
+                  <div><strong>建議停留：</strong>約 ${item.duration} 小時</div>
+                  <div><strong>營業參考：</strong>${item.hours || "請參閱官網"}</div>
+                  <div><strong>地點：</strong>${item.address}</div>
+                </div>
+                <p class="stop-note">${item.note}</p>
+                <div class="action-row">
+                  <a class="btn-link btn-map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.title + ' ' + item.address)}" target="_blank" rel="noopener noreferrer">📍 Google 地圖導航</a>
+                  ${item.web ? `<a class="btn-link btn-web" href="${item.web}" target="_blank" rel="noopener noreferrer">🌐 官網詳情</a>` : ""}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </article>
+      `;
+    });
+    container.innerHTML = html;
+  }
+
+  function renderLibrary() {
+    const grid = document.getElementById("libraryGrid");
+    if (!grid) return;
+    const allPresets = getAllLibraryItems();
+    grid.innerHTML = allPresets.map((item, idx) => `
+      <div class="place-card">
+        <div>
+          <span class="stop-badge ${item.category === 'food' ? 'badge-food' : item.category === 'xmas' ? 'badge-xmas' : 'badge-spot'}">${CITIES[item.city]?.name || item.city}</span>
+          <span class="stop-badge badge-indoor">${item.env === 'indoor' ? '🏠 室內' : '🌤️ 戶外'}</span>
+          <h3>${item.title}</h3>
+          <p><strong>營業：</strong>${item.hours}</p>
+          <p><strong>地址：</strong>${item.address}</p>
+          <p>${item.note}</p>
+        </div>
+        <div class="action-row" style="margin-top:10px;">
+          <button class="btn-accent" style="padding:6px 11px; font-size:12px;" onclick="quickAddByIndex(${idx})">➕ 加入行程並 AI 重排</button>
+          <a class="btn-link btn-map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.title + ' ' + item.address)}" target="_blank" rel="noopener noreferrer">📍 地圖</a>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function renderAll() {
+    renderDayStrip();
+    renderItinerary();
+    renderLibrary();
+  }
+
+  window.aiReoptimizeAll(false);
+  window.refreshAllWeather(false);
+})();
+</script>
+</body>
+</html>
