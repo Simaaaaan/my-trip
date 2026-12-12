@@ -586,15 +586,25 @@
         import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
-        // 1. 全域狀態管理
+        // 1. 全域狀態管理與預設 Firebase 資料庫設定
         // ==========================================
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyAYFwn5Rh3mhj1cNIRaLiXSE7zgqEwGPZ0",
+            authDomain: "voyage-621ae.firebaseapp.com",
+            projectId: "voyage-621ae",
+            storageBucket: "voyage-621ae.firebasestorage.app",
+            messagingSenderId: "242905692037",
+            appId: "1:242905692037:web:176a1487cdbb08a07476ec",
+            measurementId: "G-B2HCRNJVHS"
+        };
+
         let app = null;
         let db = null;
         let auth = null;
         let currentUser = null;
         let unsubscribeTrips = null;
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'voyage-ai-planner';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'voyage-621ae';
         const apiKey = ""; // 執行環境會自動注入 Gemini API Key
 
         let trips = []; // 從 Firebase 同步的所有行程
@@ -609,11 +619,14 @@
         // ==========================================
         async function initFirebase(customConfig = null) {
             try {
-                let firebaseConfig = customConfig;
-                if (!firebaseConfig && typeof __firebase_config !== 'undefined' && __firebase_config) {
-                    firebaseConfig = typeof __firebase_config === 'string'
+                let firebaseConfig = customConfig || DEFAULT_FIREBASE_CONFIG;
+                if (!customConfig && typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const envConfig = typeof __firebase_config === 'string'
                         ? JSON.parse(__firebase_config)
                         : __firebase_config;
+                    if (envConfig && envConfig.apiKey) {
+                        firebaseConfig = envConfig;
+                    }
                 }
 
                 if (!firebaseConfig || !firebaseConfig.apiKey) {
