@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voyage旅遊系統</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md">
+                    <i class="fa-solid fa-route text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg sm:text-xl text-slate-900 tracking-tight">VoyageAI 智慧行程設計師</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">天氣預測 • 交通優化 • 動態 AI 重排</p>
+                </div>
+            </div>
+
+            <!-- Firebase 連線與同步狀態列 -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <div id="firebaseStatusBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse" id="statusDot"></span>
+                    <span id="statusText">連線雲端中...</span>
+                </div>
+                <button id="firebaseConfigBtn" title="自訂 Firebase 設定" class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition">
+                    <i class="fa-solid fa-database"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <div class="flex-1 max-w-7xl w-full mx-auto flex relative">
+        
+        <!-- 左側邊欄：Firebase 雲端行程庫 -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-200 ease-in-out flex flex-col pt-16 lg:pt-0">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                <h2 class="font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-cloud text-blue-500"></i> 雲端行程庫
+                </h2>
+                <button id="newTripModalBtn" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i> 建立新行程
+                </button>
+            </div>
+
+            <!-- 使用者識別資訊 -->
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-100 text-xs text-slate-500 flex items-center justify-between">
+                <span class="truncate" id="userUidDisplay">訪客 ID: 驗證中...</span>
+                <span class="px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded text-[10px] font-semibold">即時同步</span>
+            </div>
+
+            <!-- 行程列表 -->
+            <div id="tripListContainer" class="flex-1 overflow-y-auto p-3 space-y-2">
+                <div class="text-center py-8 text-slate-400 text-sm">
+                    <i class="fa-solid fa-spinner fa-spin text-xl mb-2"></i>
+                    <p>正在從資料庫載入行程...</p>
+                </div>
+            </div>
+
+            <!-- 自動重排模式偏好設定 -->
+            <div class="p-4 border-t border-slate-200 bg-slate-50">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles text-indigo-500 mr-1"></i> 增減景點後自動重排模式
+                </label>
+                <select id="autoRescheduleMode" class="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="ask">每次詢問我 (推薦)</option>
+                    <option value="day">自動：僅重排當日行程</option>
+                    <option value="all">自動：重排全部天數行程</option>
+                    <option value="manual">關閉自動重排 (手動觸發)</option>
+                </select>
+            </div>
+        </aside>
+
+        <!-- 手機版側邊欄遮罩 -->
+        <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+        <!-- 右側主工作區 -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto w-full">
+            
+            <!-- 空狀態 / 歡迎畫面 -->
+            <div id="emptyState" class="max-w-2xl mx-auto text-center py-12 px-4">
+                <div class="w-20 h-20 bg-blue-100 text-blue-600 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-inner">
+                    <i class="fa-solid fa-map-location-dot text-3xl"></i>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-3">開始規劃您的下一趟完美旅程</h2>
+                <p class="text-slate-600 mb-8 leading-relaxed">
+                    輸入目的地與天數，AI 將自動分析當地<span class="font-semibold text-blue-600">天氣狀況</span>、<span class="font-semibold text-blue-600">交通接駁時間</span>與<span class="font-semibold text-blue-600">景點開放時段</span>，並即時儲存至 Firebase 雲端資料庫。
+                </p>
+                <button onclick="openNewTripModal()" class="px-6 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-2xl shadow-lg shadow-blue-600/20 transition transform hover:-translate-y-0.5 inline-flex items-center gap-2 text-base">
+                    <i class="fa-solid fa-sparkles"></i> AI 一鍵生成旅遊行程
+                </button>
+            </div>
+
+            <!-- 行程檢視與編輯區 -->
+            <div id="itineraryWorkspace" class="hidden space-y-6 max-w-4xl mx-auto">
+                
+                <!-- 行程標頭資訊卡 -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2.5 flex-wrap">
+                                <span id="tripBadge" class="px-2.5 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg border border-blue-100">3 天 2 夜</span>
+                                <span id="tripStyleBadge" class="px-2.5 py-1 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-lg">深度文化美食</span>
+                                <span class="text-xs text-slate-400" id="lastSavedText"><i class="fa-solid fa-check-circle text-emerald-500"></i> 已同步至雲端</span>
+                            </div>
+                            <h2 id="tripTitle" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">東京五日精選自由行</h2>
+                            <p id="tripSummary" class="text-sm text-slate-600 mt-1">結合天氣與地鐵動線最佳化的客製化行程</p>
+                        </div>
+
+                        <!-- 全域 AI 重排按鈕組 -->
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button onclick="openFlightSyncModal()" class="px-3.5 py-2.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-semibold text-xs sm:text-sm rounded-xl transition flex items-center gap-1.5" title="輸入航班代碼查詢動態並自動更新起降時間與行程">
+                                <i class="fa-solid fa-plane-departure"></i> 航班查詢更新
+                            </button>
+                            <button onclick="triggerAIReschedule('day')" class="px-3.5 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-xs sm:text-sm rounded-xl transition flex items-center gap-1.5" title="根據天氣與交通時間，僅重新計算目前顯示這一天的時間表">
+                                <i class="fa-solid fa-calendar-day"></i> 僅重排當日行程
+                            </button>
+                            <button onclick="triggerAIReschedule('all')" class="px-3.5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition flex items-center gap-1.5" title="跨天重新分配所有景點，達到最佳順路與天氣適配">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> 重排全部行程
+                            </button>
+                            <button onclick="deleteCurrentTrip()" class="p-2.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition" title="刪除此行程">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 已綁定航班資訊摘要列 (若有設定去/回程航班則顯示) -->
+                    <div id="tripFlightSummaryBar" class="hidden mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <div id="tripFlightBadges" class="flex flex-wrap items-center gap-2"></div>
+                        <button onclick="openFlightSyncModal()" class="text-xs font-semibold text-sky-600 hover:text-sky-700 flex items-center gap-1">
+                            <i class="fa-solid fa-rotate"></i> 查詢最新航班動態 / 編輯航班
+                        </button>
+                    </div>
+
+                    <!-- 天數切換標籤頁 (Day Tabs) -->
+                    <div id="dayTabsContainer" class="flex items-center gap-2 overflow-x-auto pt-5 mt-5 border-t border-slate-100 pb-1">
+                        <!-- 動態生成 Day 1, Day 2... -->
+                    </div>
+                </div>
+
+                <!-- 當日天氣與交通概況橫幅 -->
+                <div id="dayWeatherBanner" class="bg-gradient-to-r from-sky-500 to-blue-600 rounded-2xl p-4 sm:p-5 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl shrink-0" id="dayWeatherIcon">
+                            <i class="fa-solid fa-sun"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-bold text-lg" id="dayHeaderTitle">第 1 天 • 2026-12-15</h3>
+                                <span class="px-2 py-0.5 bg-white/20 rounded-md text-xs font-medium" id="dayTempBadge">12°C - 18°C 晴時多雲</span>
+                            </div>
+                            <p class="text-sky-100 text-xs sm:text-sm mt-1" id="dayWeatherAdvice">天氣晴朗適合戶外步行，建議穿著輕便保暖外套。</p>
+                        </div>
+                    </div>
+                    <div class="bg-white/15 backdrop-blur-sm rounded-xl px-3.5 py-2 text-xs shrink-0">
+                        <div class="text-sky-100">當日主要交通建議</div>
+                        <div class="font-semibold text-white mt-0.5" id="dayTransitSummary"><i class="fa-solid fa-train-subway mr-1"></i>地鐵一日券 / 步行</div>
+                    </div>
+                </div>
+
+                <!-- 操作工具列：新增景點 / AI 推薦加點 -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h4 class="font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-clock text-blue-600"></i> 當日時間軸與景點動線
+                    </h4>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button onclick="openDayOverviewMap()" class="px-3.5 py-2 bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 text-xs sm:text-sm font-semibold rounded-xl transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-map-location-dot"></i> 當日地圖總覽
+                        </button>
+                        <button onclick="openAISuggestModal()" class="px-3.5 py-2 bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-xs sm:text-sm font-semibold rounded-xl transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-lightbulb"></i> AI 推薦順路景點
+                        </button>
+                        <button onclick="openAddSpotModal()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> 手動新增景點
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 互動式 Google 地圖導覽面板 (可展開顯示單點位置或兩點間前往路線) -->
+                <div id="googleMapPanel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden transition-all">
+                    <div class="px-4 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-300 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-diamond-turn-right"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-[11px] text-slate-400" id="mapPanelSubtitle">Google 地圖路線導覽</div>
+                                <h5 class="font-bold text-xs sm:text-sm truncate" id="mapPanelTitle">景點路線指引</h5>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <!-- 交通模式切換 (路線模式時顯示) -->
+                            <div id="mapTravelModeGroup" class="hidden bg-slate-800 p-1 rounded-xl flex items-center gap-1 text-xs">
+                                <button type="button" onclick="switchMapTravelMode('transit')" id="mapModeTransit" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-semibold transition" title="大眾運輸">
+                                    <i class="fa-solid fa-train-subway"></i>
+                                </button>
+                                <button type="button" onclick="switchMapTravelMode('walking')" id="mapModeWalking" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition" title="步行">
+                                    <i class="fa-solid fa-person-walking"></i>
+                                </button>
+                                <button type="button" onclick="switchMapTravelMode('driving')" id="mapModeDriving" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition" title="開車">
+                                    <i class="fa-solid fa-car"></i>
+                                </button>
+                            </div>
+                            <a id="externalGoogleMapsLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i> 開啟 Google Maps
+                            </a>
+                            <button type="button" onclick="closeGoogleMapPanel()" class="p-1.5 text-slate-400 hover:text-white rounded-lg transition" title="關閉地圖">
+                                <i class="fa-solid fa-xmark text-base"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="relative w-full h-72 sm:h-80 bg-slate-100">
+                        <iframe id="googleMapIframe" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="about:blank"></iframe>
+                    </div>
+                </div>
+
+                <!-- 景點時間軸列表 -->
+                <div id="timelineContainer" class="space-y-3 relative">
+                    <!-- 動態生成景點卡片與交通連接線 -->
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== 彈出視窗 (Modals) ==================== -->
+
+    <!-- 1. 建立新行程 (AI 生成) Modal -->
+    <div id="newTripModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100 transform transition-all my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3.5 border-b border-slate-100">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-blue-600"></i> AI 智慧建立旅遊行程
+                </h3>
+                <button onclick="closeModal('newTripModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="newTripForm" class="space-y-4 mt-4">
+                <!-- 航班代碼快速帶入區塊 (選填) -->
+                <div class="bg-sky-50/70 border border-sky-200/80 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-sky-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-plane text-sky-600"></i> 航班代碼快速帶入 (選填)
+                        </label>
+                        <span class="text-[11px] text-sky-600">自動帶入目的地、日曆與起降緩衝</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <input type="text" id="newOutboundFlightInput" placeholder="去程代碼 (如 CX450)" class="sm:col-span-4 px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <input type="text" id="newReturnFlightInput" placeholder="回程代碼 (選填, 如 CX451)" class="sm:col-span-5 px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <button type="button" onclick="lookupFlightsForNewTrip()" class="sm:col-span-3 px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold rounded-xl shadow-xs transition flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-magnifying-glass"></i> 查詢帶入
+                        </button>
+                    </div>
+                    <div id="newTripFlightPreview" class="hidden bg-white rounded-xl p-2.5 border border-sky-200 text-xs space-y-1.5"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">旅遊目的地 *</label>
+                    <input type="text" id="inputDestination" required placeholder="例如：日本東京、台灣台南、韓國首爾、法國巴黎" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <!-- 互動式日曆日期區間選擇器 -->
+                <div class="bg-slate-50/90 border border-slate-200 rounded-2xl p-3.5 space-y-3">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <i class="fa-regular fa-calendar-days text-blue-600"></i> 點選出發與結束日期 *
+                        </label>
+                        <span id="calendarDurationBadge" class="px-2.5 py-1 bg-blue-600 text-white text-xs font-bold rounded-lg shadow-xs">
+                            3 天 2 夜（共 3 天）
+                        </span>
+                    </div>
+
+                    <!-- 已選起訖日期摘要顯示列 -->
+                    <div class="grid grid-cols-2 gap-2 bg-white p-2.5 rounded-xl border border-slate-200/80 text-xs">
+                        <div id="startDateBox" class="border-r border-slate-100 pr-2 rounded-lg p-1 transition">
+                            <div class="text-[11px] text-slate-400">出發日期 (去程)</div>
+                            <div id="displayStartDate" class="font-bold text-slate-800 mt-0.5">2026-12-13 (週日)</div>
+                        </div>
+                        <div id="endDateBox" class="pl-1 rounded-lg p-1 transition">
+                            <div class="text-[11px] text-slate-400">結束日期 (回程)</div>
+                            <div id="displayEndDate" class="font-bold text-blue-600 mt-0.5">2026-12-15 (週二)</div>
+                        </div>
+                    </div>
+
+                    <!-- 月曆主體 -->
+                    <div class="bg-white rounded-xl border border-slate-200 p-3 select-none" onmouseleave="handleCalendarMouseLeave()">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <button type="button" onclick="changeCalendarMonth(-1)" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-600 flex items-center justify-center transition" title="上個月">
+                                <i class="fa-solid fa-chevron-left text-xs"></i>
+                            </button>
+                            <div id="calendarMonthTitle" class="font-bold text-sm text-slate-800">2026 年 12 月</div>
+                            <button type="button" onclick="changeCalendarMonth(1)" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-600 flex items-center justify-center transition" title="下個月">
+                                <i class="fa-solid fa-chevron-right text-xs"></i>
+                            </button>
+                        </div>
+                        <!-- 星期標頭 -->
+                        <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-400 mb-1">
+                            <div class="text-rose-400">日</div>
+                            <div>一</div>
+                            <div>二</div>
+                            <div>三</div>
+                            <div>四</div>
+                            <div>五</div>
+                            <div class="text-blue-400">六</div>
+                        </div>
+                        <!-- 日期格子 -->
+                        <div id="calendarDaysGrid" class="grid grid-cols-7 gap-y-1 text-center text-xs">
+                            <!-- 動態渲染日期按鈕 -->
+                        </div>
+                        <div id="calendarHintText" class="text-[11px] text-slate-400 text-center mt-2 pt-2 border-t border-slate-100">
+                            提示：先點選「出發日期」，再點選「結束日期」（最多支援 14 天）
+                        </div>
+                    </div>
+
+                    <!-- 隱藏欄位儲存選取結果 -->
+                    <input type="hidden" id="inputStartDate" required>
+                    <input type="hidden" id="inputEndDate" required>
+                    <input type="hidden" id="inputDays" value="3">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">旅遊風格 / 節奏</label>
+                        <select id="inputPace" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="輕鬆悠閒，不趕行程">輕鬆悠閒 (慢活步調)</option>
+                            <option value="經典必去與在地美食平衡" selected>經典必去 + 在地美食</option>
+                            <option value="緊湊充實，打卡最大化">緊湊充實 (高效打卡)</option>
+                            <option value="親子友善與室內備案優先">親子友善 / 室內優先</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">主要交通方式</label>
+                        <select id="inputTransport" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="大眾運輸(地鐵/公車)與步行" selected>大眾運輸 + 步行</option>
+                            <option value="自駕租車">自駕租車</option>
+                            <option value="計程車/包車接送">計程車 / 包車</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">特別需求或想去的地點 (選填)</label>
+                    <input type="text" id="inputNotes" placeholder="例如：想吃拉麵、看夜景、避開週三休館的博物館" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('newTripModal')" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">取消</button>
+                    <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-sparkles"></i> 開始 AI 生成行程
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. 手動新增景點 Modal -->
+    <div id="addSpotModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-location-dot text-blue-600"></i> 新增景點至當日行程
+                </h3>
+                <button onclick="closeModal('addSpotModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="addSpotForm" class="space-y-4 mt-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">景點 / 餐廳名稱 *</label>
+                    <input type="text" id="spotName" required placeholder="例如：淺草寺、一蘭拉麵、晴空塔" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">類型</label>
+                        <select id="spotCategory" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="景點觀光">🏛️ 景點觀光</option>
+                            <option value="在地美食">🍜 在地美食</option>
+                            <option value="購物逛街">🛍️ 購物逛街</option>
+                            <option value="咖啡休憩">☕ 咖啡休憩</option>
+                            <option value="戶外自然">🌿 戶外自然</option>
+                            <option value="室內展館">🎨 室內展館</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">預計停留時間</label>
+                        <select id="spotDuration" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="45分鐘">45 分鐘</option>
+                            <option value="1小時">1 小時</option>
+                            <option value="1.5小時" selected>1.5 小時</option>
+                            <option value="2小時">2 小時</option>
+                            <option value="3小時">3 小時</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">備註或必體驗項目 (選填)</label>
+                    <input type="text" id="spotDesc" placeholder="例如：預約了下午兩點的窗邊座位" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('addSpotModal')" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">取消</button>
+                    <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-md">
+                        加入行程
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. AI 推薦順路景點 Modal -->
+    <div id="aiSuggestModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-lightbulb text-violet-600"></i> AI 順路與天氣適配景點推薦
+                </h3>
+                <button onclick="closeModal('aiSuggestModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 mt-2">AI 已根據當日天氣與現有景點位置，為您挑選最適合安插的新去處：</p>
+            <div id="aiSuggestList" class="mt-4 space-y-2.5 max-h-80 overflow-y-auto">
+                <!-- 動態載入建議景點 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. 增減景點後的「智慧重排詢問」浮動提示條 / Modal -->
+    <div id="reschedulePromptModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 text-center">
+            <div class="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900" id="reschedulePromptTitle">景點已更新！要讓 AI 重新順排行程嗎？</h3>
+            <p class="text-sm text-slate-600 mt-2" id="reschedulePromptDesc">
+                AI 可根據最新景點名單，重新計算交通時間、天氣適配度與最佳參觀順序。
+            </p>
+            <div class="mt-6 space-y-2.5">
+                <button onclick="handlePromptChoice('day')" class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm">
+                    <i class="fa-solid fa-calendar-day"></i> 僅重排當日行程 (保留其他天數不變)
+                </button>
+                <button onclick="handlePromptChoice('all')" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm">
+                    <i class="fa-solid fa-globe"></i> 重排全部天數行程 (跨天重新分配最順路)
+                </button>
+                <button onclick="closeModal('reschedulePromptModal')" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition text-sm">
+                    暫不重排，維持目前時間表
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. 自訂 Firebase 設定 Modal (若使用者想連接自己的 Firebase 專案) -->
+    <div id="firebaseConfigModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-database text-amber-500"></i> Firebase 資料庫連線資訊
+                </h3>
+                <button onclick="closeModal('firebaseConfigModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="mt-4 space-y-3 text-xs text-slate-600">
+                <p>目前系統已自動連接預設雲端 Firestore 資料庫，您的所有行程變更都會即時儲存並同步。</p>
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 font-mono text-[11px] space-y-1">
+                    <div><span class="text-slate-400">狀態:</span> <span id="modalFbStatus" class="font-bold text-emerald-600">已連線</span></div>
+                    <div><span class="text-slate-400">App ID:</span> <span id="modalAppId">-</span></div>
+                    <div><span class="text-slate-400">User UID:</span> <span id="modalUserId">-</span></div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">匯入自訂 Firebase Config JSON (選填)</label>
+                    <textarea id="customFirebaseJson" rows="4" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "..."}' class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+            </div>
+            <div class="mt-4 flex justify-end gap-2">
+                <button onclick="closeModal('firebaseConfigModal')" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-xl">關閉</button>
+                <button onclick="applyCustomFirebaseConfig()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl">套用並重新連線</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. 航班代碼查詢與行程同步更新 Modal -->
+    <div id="flightSyncModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-100 my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3.5 border-b border-slate-100">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-plane-circle-check text-sky-600"></i> 航班代碼查詢與行程同步更新
+                </h3>
+                <button onclick="closeModal('flightSyncModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="mt-4 space-y-4">
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    輸入去程或回程飛機航班代碼（例如 <span class="font-mono font-semibold text-slate-700">CX450、BR198、JX800、JL026</span>），AI 將查詢航線、航廈與最新起降時間，並自動調整機場接駁與首末日景點排程。
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">去程航班代碼 (Day 1 抵達)</label>
+                        <input type="text" id="syncOutboundCode" placeholder="例如：CX450" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm uppercase font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <div class="text-[11px] text-slate-400 mt-1" id="syncOutboundDateHint">出發日期：-</div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">回程航班代碼 (末日離境)</label>
+                        <input type="text" id="syncReturnCode" placeholder="例如：CX451" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm uppercase font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <div class="text-[11px] text-slate-400 mt-1" id="syncReturnDateHint">回程日期：-</div>
+                    </div>
+                    <div class="sm:col-span-2 flex justify-end">
+                        <button type="button" onclick="queryFlightDetailsForExistingTrip()" class="w-full sm:w-auto px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-radar"></i> 查詢最新航班狀態與時間
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 查詢結果卡片展示區 -->
+                <div id="flightLookupResultContainer" class="hidden space-y-3">
+                    <!-- 動態生成去/回程航班卡片 -->
+                </div>
+
+                <!-- 套用更新選項 -->
+                <div id="flightApplyActions" class="hidden pt-3 border-t border-slate-100 space-y-2.5">
+                    <div class="text-xs font-bold text-slate-700">選擇如何套用航班時間至目前行程：</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button type="button" onclick="applyFlightsToCurrentTrip('boundary')" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-clock-rotate-left"></i> 僅更新首日與末日機場接駁
+                        </button>
+                        <button type="button" onclick="applyFlightsToCurrentTrip('all')" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> 依航班時間重排全部行程
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全域 AI 運算載入遮罩 -->
+    <div id="aiLoadingOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex flex-col items-center justify-center p-4 text-white">
+        <div class="bg-white text-slate-800 rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl">
+            <div class="w-16 h-16 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin mx-auto mb-5"></div>
+            <h3 class="text-lg font-bold text-slate-900" id="loadingTitle">AI 正在為您規劃最佳路線...</h3>
+            <p class="text-xs text-slate-500 mt-2 leading-relaxed" id="loadingSubtitle">正在分析目的地天氣預報、景點營業時間與大眾運輸接駁時間</p>
+        </div>
+    </div>
+
+    <!-- 底部 Toast 通知訊息 -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Firebase SDK 與主要應用程式邏輯 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. 全域狀態管理
+        // ==========================================
+        let app = null;
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let unsubscribeTrips = null;
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'voyage-ai-planner';
+        const apiKey = ""; // 執行環境會自動注入 Gemini API Key
+
+        let trips = []; // 從 Firebase 同步的所有行程
+        let currentTripId = null; // 目前正在檢視的行程 ID
+        let currentDayIndex = 0; // 目前選擇的天數索引 (0-based)
+        let isDemoOfflineMode = false; // 若無有效 Firebase 設定時的備援狀態
+        let pendingNewTripFlights = null; // 建立新行程時暫存的查詢航班資訊
+        let pendingSyncTripFlights = null; // 現有行程查詢到的最新航班資訊
+
+        // ==========================================
+        // 2. Firebase 初始化與驗證
+        // ==========================================
+        async function initFirebase(customConfig = null) {
+            try {
+                let firebaseConfig = customConfig;
+                if (!firebaseConfig && typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    firebaseConfig = typeof __firebase_config === 'string'
+                        ? JSON.parse(__firebase_config)
+                        : __firebase_config;
+                }
+
+                if (!firebaseConfig || !firebaseConfig.apiKey) {
+                    enableOfflineFallback("未偵測到 Firebase 設定，已切換為本機暫存模式");
+                    return;
+                }
+
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    if (user) {
+                        isDemoOfflineMode = false;
+                        updateFirebaseStatusUI(true, `已連線 (${user.uid.slice(0, 6)}...)`, user.uid);
+                        subscribeUserTrips(user.uid);
+                    }
+                });
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (err) {
+                console.error("Firebase 初始化錯誤:", err);
+                enableOfflineFallback("雲端連線失敗，已切換為本機暫存模式");
+            }
+        }
+
+        function enableOfflineFallback(reasonText) {
+            isDemoOfflineMode = true;
+            updateFirebaseStatusUI(false, "本機離線暫存模式", "local-guest");
+            try {
+                const cached = localStorage.getItem(`voyage_trips_${appId}`);
+                trips = cached ? JSON.parse(cached) : [];
+            } catch (_) {
+                trips = [];
+            }
+            if (trips.length > 0 && !currentTripId) {
+                currentTripId = trips[0].id;
+            }
+            renderTripSidebar();
+            renderCurrentTrip();
+            if (reasonText) showToast(reasonText, "info");
+        }
+
+        function updateFirebaseStatusUI(connected, label, uid) {
+            const badge = document.getElementById('firebaseStatusBadge');
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            const uidDisplay = document.getElementById('userUidDisplay');
+            const modalStatus = document.getElementById('modalFbStatus');
+            const modalAppId = document.getElementById('modalAppId');
+            const modalUserId = document.getElementById('modalUserId');
+
+            if (connected) {
+                badge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
+                dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+                if (modalStatus) {
+                    modalStatus.textContent = "已連線 (Firestore 即時同步)";
+                    modalStatus.className = "font-bold text-emerald-600";
+                }
+            } else {
+                badge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200";
+                dot.className = "w-2 h-2 rounded-full bg-amber-500";
+                if (modalStatus) {
+                    modalStatus.textContent = "本機暫存模式 (可匯入 Firebase Config)";
+                    modalStatus.className = "font-bold text-amber-600";
+                }
+            }
+
+            if (text) text.textContent = label;
+            if (uidDisplay) uidDisplay.textContent = `ID: ${uid}`;
+            if (modalAppId) modalAppId.textContent = appId;
+            if (modalUserId) modalUserId.textContent = uid;
+        }
+
+        function subscribeUserTrips(uid) {
+            if (unsubscribeTrips) unsubscribeTrips();
+            const tripsColRef = collection(db, 'artifacts', appId, 'users', uid, 'trips');
+            unsubscribeTrips = onSnapshot(tripsColRef, (snapshot) => {
+                const loaded = [];
+                snapshot.forEach((docSnap) => {
+                    loaded.push(docSnap.data());
+                });
+                loaded.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                trips = loaded;
+
+                if (trips.length > 0 && (!currentTripId || !trips.some(t => t.id === currentTripId))) {
+                    currentTripId = trips[0].id;
+                    currentDayIndex = 0;
+                } else if (trips.length === 0) {
+                    currentTripId = null;
+                }
+
+                renderTripSidebar();
+                renderCurrentTrip();
+            }, (error) => {
+                console.error("Firestore 監聽錯誤:", error);
+                showToast("讀取雲端行程發生錯誤：" + error.message, "error");
+            });
+        }
+
+        async function saveTripToFirebase(tripData) {
+            tripData.updatedAt = Date.now();
+            const savedLabel = document.getElementById('lastSavedText');
+            if (savedLabel) {
+                savedLabel.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-blue-500"></i> 同步中...`;
+            }
+
+            if (isDemoOfflineMode || !db || !currentUser) {
+                const idx = trips.findIndex(t => t.id === tripData.id);
+                if (idx >= 0) trips[idx] = tripData;
+                else trips.unshift(tripData);
+                localStorage.setItem(`voyage_trips_${appId}`, JSON.stringify(trips));
+                renderTripSidebar();
+                if (savedLabel) {
+                    savedLabel.innerHTML = `<i class="fa-solid fa-check-circle text-amber-500"></i> 已本機儲存`;
+                }
+                return;
+            }
+
+            try {
+                const tripRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'trips', tripData.id);
+                await setDoc(tripRef, tripData);
+                if (savedLabel) {
+                    savedLabel.innerHTML = `<i class="fa-solid fa-check-circle text-emerald-500"></i> 已同步至雲端`;
+                }
+            } catch (err) {
+                console.error("儲存至 Firestore 失敗:", err);
+                showToast("雲端儲存失敗：" + err.message, "error");
+            }
+        }
+
+        window.deleteCurrentTrip = async function() {
+            const trip = getCurrentTrip();
+            if (!trip) return;
+
+            const deletedTitle = trip.title || trip.destination;
+            const deletedId = trip.id;
+
+            if (isDemoOfflineMode || !db || !currentUser) {
+                trips = trips.filter(t => t.id !== deletedId);
+                localStorage.setItem(`voyage_trips_${appId}`, JSON.stringify(trips));
+                currentTripId = trips.length > 0 ? trips[0].id : null;
+                currentDayIndex = 0;
+                renderTripSidebar();
+                renderCurrentTrip();
+                showToast(`已刪除行程「${deletedTitle}」`, "info");
+                return;
+            }
+
+            try {
+                const tripRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'trips', deletedId);
+                await deleteDoc(tripRef);
+                showToast(`已從雲端刪除「${deletedTitle}」`, "info");
+            } catch (err) {
+                showToast("刪除行程失敗：" + err.message, "error");
+            }
+        };
+
+        window.applyCustomFirebaseConfig = async function() {
+            const raw = document.getElementById('customFirebaseJson').value.trim();
+            if (!raw) {
+                showToast("請貼上有效的 Firebase Config JSON", "error");
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                closeModal('firebaseConfigModal');
+                await initFirebase(parsed);
+                showToast("已套用自訂 Firebase 設定", "success");
+            } catch (err) {
+                showToast("JSON 格式錯誤：" + err.message, "error");
+            }
+        };
+
+        // ==========================================
+        // 3. Gemini AI 呼叫與結構化行程生成引擎
+        // ==========================================
+        const itinerarySchema = {
+            type: "OBJECT",
+            properties: {
+                title: { type: "STRING", description: "吸引人的行程總標題" },
+                summary: { type: "STRING", description: "行程特色與氣候交通總結" },
+                days: {
+                    type: "ARRAY",
+                    items: {
+                        type: "OBJECT",
+                        properties: {
+                            dayNumber: { type: "INTEGER" },
+                            date: { type: "STRING", description: "YYYY-MM-DD" },
+                            weatherIcon: { type: "STRING", enum: ["sun", "cloud-sun", "cloud", "rain", "snow"] },
+                            weatherSummary: { type: "STRING", description: "例如：14°C - 21°C 晴時多雲" },
+                            weatherAdvice: { type: "STRING", description: "針對當日天氣的穿搭與行程建議" },
+                            dailyTransitSummary: { type: "STRING", description: "當日主要交通方式摘要" },
+                            activities: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        id: { type: "STRING" },
+                                        startTime: { type: "STRING", description: "HH:MM" },
+                                        endTime: { type: "STRING", description: "HH:MM" },
+                                        name: { type: "STRING" },
+                                        category: { type: "STRING", enum: ["景點觀光", "在地美食", "購物逛街", "咖啡休憩", "戶外自然", "室內展館"] },
+                                        duration: { type: "STRING" },
+                                        description: { type: "STRING" },
+                                        transitToNext: { type: "STRING", description: "前往下一站的交通方式與預計時間" },
+                                        weatherSuitability: { type: "STRING", description: "天氣適配度說明，如：戶外晴天首選 / 室內雨天備案" }
+                                    },
+                                    required: ["startTime", "endTime", "name", "category", "duration", "description", "transitToNext", "weatherSuitability"]
+                                }
+                            }
+                        },
+                        required: ["dayNumber", "date", "weatherIcon", "weatherSummary", "weatherAdvice", "dailyTransitSummary", "activities"]
+                    }
+                }
+            },
+            required: ["title", "summary", "days"]
+        };
+
+        async function callGeminiJSON(promptText, responseSchema) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: responseSchema
+                }
+            };
+
+            const delays = [1000, 2000, 4000];
+            let lastErr = null;
+
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const res = await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) {
+                        const errBody = await res.text();
+                        throw new Error(`API 回應錯誤 (${res.status}): ${errBody.slice(0, 120)}`);
+                    }
+                    const data = await res.json();
+                    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error("AI 未回傳有效內容");
+                    return JSON.parse(text);
+                } catch (err) {
+                    lastErr = err;
+                    if (attempt < delays.length) {
+                        await new Promise(r => setTimeout(r, delays[attempt]));
+                    }
+                }
+            }
+            throw lastErr;
+        }
+
+        // 建立新行程表單送出監聽
+        document.getElementById('newTripForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const destination = document.getElementById('inputDestination').value.trim();
+            const startDate = document.getElementById('inputStartDate').value;
+            const endDate = document.getElementById('inputEndDate').value;
+            const daysCount = parseInt(document.getElementById('inputDays').value, 10);
+            const pace = document.getElementById('inputPace').value;
+            const transport = document.getElementById('inputTransport').value;
+            const notes = document.getElementById('inputNotes').value.trim();
+
+            if (!startDate || !endDate || daysCount < 1) {
+                showToast("請先在日曆上選擇有效的出發與結束日期", "error");
+                return;
+            }
+
+            // 產生每一天的精確日期與星期幾對照表給 AI
+            const dateScheduleList = [];
+            const weekNames = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+            const baseDateObj = parseLocalDate(startDate);
+            for (let i = 0; i < daysCount; i++) {
+                const d = new Date(baseDateObj);
+                d.setDate(baseDateObj.getDate() + i);
+                dateScheduleList.push(`第 ${i + 1} 天：${formatDateISO(d)} (${weekNames[d.getDay()]})`);
+            }
+
+            const attachedFlights = pendingNewTripFlights ? JSON.parse(JSON.stringify(pendingNewTripFlights)) : null;
+            let flightConstraintPrompt = '';
+            if (attachedFlights?.outbound || attachedFlights?.returnFlight) {
+                const out = attachedFlights.outbound;
+                const ret = attachedFlights.returnFlight;
+                flightConstraintPrompt = `\n【航班起降時間嚴格限制】\n`;
+                if (out) {
+                    flightConstraintPrompt += `- 去程航班：${out.airline} ${out.flightCode} (${out.departureAirport} → ${out.arrivalAirport} ${out.terminal || ''})，表定 ${out.departureTime} 起飛，${out.arrivalTime} 抵達目的地。第 1 天必須先安排「抵達機場入境與市區交通接駁」，所有市區景點必須在抵達時間 + 60~90 分鐘通關領行李緩衝之後才能開始！\n`;
+                }
+                if (ret) {
+                    flightConstraintPrompt += `- 回程航班：${ret.airline} ${ret.flightCode} (${ret.departureAirport} → ${ret.arrivalAirport} ${ret.terminal || ''})，表定 ${ret.departureTime} 起飛。最後一天（第 ${daysCount} 天）必須在起飛時間前 2.5~3 小時安排「前往機場報到與登機」，市區活動必須在此之前結束！\n`;
+                }
+            }
+
+            closeModal('newTripModal');
+            showLoading("AI 正在規劃您的專屬旅程...", `正在分析 ${destination} (${startDate} ~ ${endDate}) 的天氣、航班接駁與 ${transport} 動線`);
+
+            const prompt = `
+你是一位頂級專業旅遊規劃師。請為使用者規劃一趟前往「${destination}」的旅遊行程。
+確切日期區間：${startDate} 至 ${endDate}（共 ${daysCount} 天 ${Math.max(0, daysCount - 1)} 夜）。
+每日確切日期與星期對照：
+${dateScheduleList.join('\n')}
+
+旅遊風格與節奏：${pace}
+主要交通方式：${transport}
+使用者特別需求：${notes || '無特別限制，請安排最經典順路的體驗'}
+${flightConstraintPrompt}
+排程核心要求：
+1. 【日期與星期精準對應】days 陣列的長度必須嚴格為 ${daysCount} 天，且每一天的 date 欄位必須與上述「每日確切日期」完全一致，並留意各景點在對應「星期幾」是否有公休日或特殊開放時間。
+2. 【天氣考量】根據「${destination}」在「${startDate} 至 ${endDate}」左右的真實季節氣候特徵，預測每天的天氣與氣溫，並合理搭配戶外與室內景點（若遇雨天傾向則多安排室內備案）。
+3. 【交通順路】同一天內的景點必須在地理位置上高度順路，避免折返跑，並在每個景點的 transitToNext 欄位明確標註前往下一站的交通方式與分鐘數（例如：「搭乘地鐵銀座線約 15 分鐘」）。
+4. 【時間合理】每天安排 4 至 6 個活動（含早/午/晚餐推薦），時間軸連續且不重疊。
+5. 所有文字請使用流暢自然的「繁體中文」。
+`;
+
+            try {
+                const aiResult = await callGeminiJSON(prompt, itinerarySchema);
+                const newTrip = {
+                    id: 'trip_' + Date.now(),
+                    destination,
+                    startDate,
+                    endDate,
+                    daysCount,
+                    pace,
+                    transport,
+                    flights: attachedFlights,
+                    ...aiResult,
+                    updatedAt: Date.now()
+                };
+
+                // 確保每個活動都有唯一 ID
+                newTrip.days.forEach((d, dIdx) => {
+                    d.activities.forEach((act, aIdx) => {
+                        if (!act.id) act.id = `act_${Date.now()}_${dIdx}_${aIdx}`;
+                    });
+                });
+
+                currentTripId = newTrip.id;
+                currentDayIndex = 0;
+                await saveTripToFirebase(newTrip);
+                renderCurrentTrip();
+                showToast("AI 行程生成完成並已同步至雲端！", "success");
+            } catch (err) {
+                console.error(err);
+                showToast("AI 生成失敗，請稍後再試：" + err.message, "error");
+            } finally {
+                hideLoading();
+            }
+        });
+
+        // 智慧重排核心函式 (scope: 'day' 僅重排當日 | 'all' 重排全部行程)
+        window.triggerAIReschedule = async function(scope) {
+            const trip = getCurrentTrip();
+            if (!trip) return;
+
+            if (scope === 'day') {
+                const targetDay = trip.days[currentDayIndex];
+                showLoading(`AI 正在重新優化第 ${targetDay.dayNumber} 天行程...`, "正在重新計算景點參觀順序、停留時間與交通接駁");
+
+                const singleDaySchema = {
+                    type: "OBJECT",
+                    properties: {
+                        weatherAdvice: { type: "STRING" },
+                        dailyTransitSummary: { type: "STRING" },
+                        activities: itinerarySchema.properties.days.items.properties.activities
+                    },
+                    required: ["weatherAdvice", "dailyTransitSummary", "activities"]
+                };
+
+                const prompt = `
+你是一位專業旅遊行程優化師。使用者修改了「${trip.destination}」第 ${targetDay.dayNumber} 天（${targetDay.date}）的景點清單。
+當日天氣狀況：${targetDay.weatherSummary}
+旅遊風格：${trip.pace}，主要交通：${trip.transport}。
+
+以下是目前第 ${targetDay.dayNumber} 天保留的所有景點（可能包含使用者剛手動新增的景點，或已刪除部分景點後的剩餘清單）：
+${JSON.stringify(targetDay.activities.map(a => ({ name: a.name, category: a.category, duration: a.duration, description: a.description })), null, 2)}
+
+請幫我執行【單日智慧重排】：
+1. 必須保留上述清單中的「每一個景點」，不可擅自刪除或遺漏任何一項。
+2. 根據地理位置遠近、營業時間（如餐廳排在午晚餐時段）與天氣狀況，重新排序出最順路、最不走回頭路的參觀順序。
+3. 重新計算每個景點的 startTime 與 endTime（通常從 09:00 或 09:30 開始），並精準估算兩點之間的 transitToNext（交通方式與分鐘數）。
+4. 請使用繁體中文輸出。
+`;
+
+                try {
+                    const updatedDay = await callGeminiJSON(prompt, singleDaySchema);
+                    updatedDay.activities.forEach((act, idx) => {
+                        if (!act.id) act.id = `act_${Date.now()}_${idx}`;
+                    });
+                    trip.days[currentDayIndex].weatherAdvice = updatedDay.weatherAdvice;
+                    trip.days[currentDayIndex].dailyTransitSummary = updatedDay.dailyTransitSummary;
+                    trip.days[currentDayIndex].activities = updatedDay.activities;
+
+                    await saveTripToFirebase(trip);
+                    renderCurrentTrip();
+                    showToast(`第 ${targetDay.dayNumber} 天行程已重新順排完成！`, "success");
+                } catch (err) {
+                    showToast("單日重排失敗：" + err.message, "error");
+                } finally {
+                    hideLoading();
+                }
+
+            } else if (scope === 'all') {
+                showLoading("AI 正在重新編排整趟旅程...", "正在跨天重新分配所有景點、優化地理區域與天氣適配度");
+
+                // 收集所有天數的所有景點
+                const allSpots = [];
+                trip.days.forEach(d => {
+                    d.activities.forEach(a => {
+                        allSpots.push({ name: a.name, category: a.category, duration: a.duration, description: a.description });
+                    });
+                });
+
+                const prompt = `
+你是一位專業旅遊行程優化師。使用者修改了「${trip.destination}」（共 ${trip.days.length} 天，出發日 ${trip.startDate}）的景點清單，並要求【重排全部行程】。
+旅遊風格：${trip.pace}，主要交通：${trip.transport}。
+${buildFlightPromptContext(trip.flights, trip.days.length)}
+
+以下是這趟旅程目前包含的所有景點總表（包含使用者新增的地點，且已移除刪除的地點）：
+${JSON.stringify(allSpots, null, 2)}
+
+現有各天日期與天氣參考：
+${JSON.stringify(trip.days.map(d => ({ dayNumber: d.dayNumber, date: d.date, weatherSummary: d.weatherSummary, weatherIcon: d.weatherIcon })), null, 2)}
+
+請幫我執行【全行程跨天智慧重排】：
+1. 將上述所有景點重新分配到這 ${trip.days.length} 天之中，確保「所有列出的景點都被安排進去」。若某天景點太少或太多，可適當微調或補充用餐建議使每天節奏均衡。
+2. 同一區域的景點必須集中在同一天，大幅減少跨區交通時間；戶外景點優先排在晴天，室內景點優先排在雨天。
+3. 重新計算每天每個景點的 startTime、endTime 與 transitToNext 交通接駁時間。
+4. 請使用繁體中文輸出完整的行程 JSON。
+`;
+
+                try {
+                    const updatedTrip = await callGeminiJSON(prompt, itinerarySchema);
+                    updatedTrip.days.forEach((d, dIdx) => {
+                        d.activities.forEach((act, aIdx) => {
+                            if (!act.id) act.id = `act_${Date.now()}_${dIdx}_${aIdx}`;
+                        });
+                    });
+                    trip.title = updatedTrip.title || trip.title;
+                    trip.summary = updatedTrip.summary || trip.summary;
+                    trip.days = updatedTrip.days;
+
+                    if (currentDayIndex >= trip.days.length) currentDayIndex = 0;
+                    await saveTripToFirebase(trip);
+                    renderCurrentTrip();
+                    showToast("全部天數行程已跨天重新優化完成！", "success");
+                } catch (err) {
+                    showToast("全部行程重排失敗：" + err.message, "error");
+                } finally {
+                    hideLoading();
+                }
+            }
+        };
+
+        // ==========================================
+        // 4. 景點自由新增、刪減與自動重排觸發機制
+        // ==========================================
+        document.getElementById('addSpotForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const trip = getCurrentTrip();
+            if (!trip) return;
+
+            const name = document.getElementById('spotName').value.trim();
+            const category = document.getElementById('spotCategory').value;
+            const duration = document.getElementById('spotDuration').value;
+            const description = document.getElementById('spotDesc').value.trim() || `自訂新增之${category}行程`;
+
+            const targetDay = trip.days[currentDayIndex];
+            const lastAct = targetDay.activities[targetDay.activities.length - 1];
+            const defaultStart = lastAct ? lastAct.endTime : "10:00";
+
+            const newActivity = {
+                id: 'act_' + Date.now(),
+                startTime: defaultStart,
+                endTime: "待重排",
+                name,
+                category,
+                duration,
+                description,
+                transitToNext: "待 AI 計算交通時間",
+                weatherSuitability: "自訂景點"
+            };
+
+            targetDay.activities.push(newActivity);
+            document.getElementById('addSpotForm').reset();
+            closeModal('addSpotModal');
+
+            await saveTripToFirebase(trip);
+            renderCurrentTrip();
+
+            // 根據使用者的自動重排設定執行對應動作
+            handlePostModificationReschedule(`已新增「${name}」至第 ${targetDay.dayNumber} 天`);
+        });
+
+        // 刪除單一景點
+        window.deleteActivity = async function(activityId) {
+            const trip = getCurrentTrip();
+            if (!trip) return;
+
+            const targetDay = trip.days[currentDayIndex];
+            const removed = targetDay.activities.find(a => a.id === activityId);
+            if (!removed) return;
+
+            targetDay.activities = targetDay.activities.filter(a => a.id !== activityId);
+            await saveTripToFirebase(trip);
+            renderCurrentTrip();
+
+            handlePostModificationReschedule(`已移除「${removed.name}」`);
+        };
+
+        // 處理增減景點後的重排邏輯
+        function handlePostModificationReschedule(actionMessage) {
+            const mode = document.getElementById('autoRescheduleMode').value;
+            if (mode === 'day') {
+                showToast(`${actionMessage}，正在自動重排當日行程...`, "info");
+                triggerAIReschedule('day');
+            } else if (mode === 'all') {
+                showToast(`${actionMessage}，正在自動重排全部行程...`, "info");
+                triggerAIReschedule('all');
+            } else if (mode === 'ask') {
+                document.getElementById('reschedulePromptTitle').textContent = `${actionMessage}！要重新順排嗎？`;
+                openModal('reschedulePromptModal');
+            } else {
+                showToast(`${actionMessage} (已儲存至雲端)`, "success");
+            }
+        }
+
+        window.handlePromptChoice = function(choice) {
+            closeModal('reschedulePromptModal');
+            triggerAIReschedule(choice);
+        };
+
+        // AI 推薦順路景點
+        window.openAISuggestModal = async function() {
+            const trip = getCurrentTrip();
+            if (!trip) return;
+            const targetDay = trip.days[currentDayIndex];
+
+            openModal('aiSuggestModal');
+            const listEl = document.getElementById('aiSuggestList');
+            listEl.innerHTML = `
+                <div class="text-center py-8 text-slate-500 text-sm">
+                    <i class="fa-solid fa-spinner fa-spin text-2xl text-violet-600 mb-2"></i>
+                    <p>AI 正在分析當日動線與天氣，尋找最適合的加點推薦...</p>
+                </div>
+            `;
+
+            const suggestSchema = {
+                type: "OBJECT",
+                properties: {
+                    suggestions: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                name: { type: "STRING" },
+                                category: { type: "STRING" },
+                                duration: { type: "STRING" },
+                                description: { type: "STRING" },
+                                reason: { type: "STRING", description: "為何推薦順路加入的原因" }
+                            },
+                            required: ["name", "category", "duration", "description", "reason"]
+                        }
+                    }
+                },
+                required: ["suggestions"]
+            };
+
+            const prompt = `
+目的地：${trip.destination}，第 ${targetDay.dayNumber} 天天氣：${targetDay.weatherSummary}。
+目前已排定的景點：${targetDay.activities.map(a => a.name).join('、')}。
+請推薦 4 個在地理位置上非常順路、且適合該天氣的新景點或特色美食（不可與現有景點重複），讓使用者一鍵加入行程。請使用繁體中文。
+`;
+
+            try {
+                const res = await callGeminiJSON(prompt, suggestSchema);
+                listEl.innerHTML = res.suggestions.map((item, idx) => `
+                    <div class="p-3.5 rounded-2xl border border-slate-200 hover:border-violet-300 bg-slate-50/50 flex items-start justify-between gap-3 transition">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-sm text-slate-900">${escapeHtml(item.name)}</span>
+                                <span class="px-2 py-0.5 bg-violet-100 text-violet-700 rounded text-[11px] font-medium">${escapeHtml(item.category)}</span>
+                                <span class="text-xs text-slate-400"><i class="fa-regular fa-clock"></i> ${escapeHtml(item.duration)}</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1">${escapeHtml(item.description)}</p>
+                            <p class="text-[11px] text-emerald-600 mt-1 font-medium"><i class="fa-solid fa-route mr-1"></i>${escapeHtml(item.reason)}</p>
+                        </div>
+                        <button onclick='addSuggestedSpot(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="shrink-0 px-3 py-1.5 bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
+                            + 加入
+                        </button>
+                    </div>
+                `).join('');
+            } catch (err) {
+                listEl.innerHTML = `<div class="text-center py-6 text-rose-500 text-xs">無法取得推薦：${err.message}</div>`;
+            }
+        };
+
+        window.addSuggestedSpot = async function(item) {
+            const trip = getCurrentTrip();
+            if (!trip) return;
+            const targetDay = trip.days[currentDayIndex];
+            const lastAct = targetDay.activities[targetDay.activities.length - 1];
+
+            targetDay.activities.push({
+                id: 'act_' + Date.now(),
+                startTime: lastAct ? lastAct.endTime : "10:00",
+                endTime: "待重排",
+                name: item.name,
+                category: item.category,
+                duration: item.duration,
+                description: item.description,
+                transitToNext: "待 AI 計算交通時間",
+                weatherSuitability: "AI 順路推薦"
+            });
+
+            closeModal('aiSuggestModal');
+            await saveTripToFirebase(trip);
+            renderCurrentTrip();
+            handlePostModificationReschedule(`已加入推薦景點「${item.name}」`);
+        };
+
+        // ==========================================
+        // 5. UI 渲染與互動控制
+        // ==========================================
+        function getCurrentTrip() {
+            return trips.find(t => t.id === currentTripId) || null;
+        }
+
+        function showEmptyState() {
+            document.getElementById('emptyState').classList.remove('hidden');
+            document.getElementById('itineraryWorkspace').classList.add('hidden');
+        }
+
+        function renderTripSidebar() {
+            const container = document.getElementById('tripListContainer');
+            if (trips.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-3 text-slate-400 text-xs">
+                        <i class="fa-regular fa-folder-open text-2xl mb-2 block text-slate-300"></i>
+                        尚無儲存的行程<br>點擊上方「建立新行程」開始規劃
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = trips.map(t => {
+                const isActive = t.id === currentTripId;
+                return `
+                    <button onclick="selectTrip('${t.id}')" class="w-full text-left p-3 rounded-2xl transition border ${isActive ? 'bg-blue-50/80 border-blue-200 shadow-sm' : 'bg-white border-transparent hover:bg-slate-50'}">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-sm ${isActive ? 'text-blue-700' : 'text-slate-800'} truncate">${escapeHtml(t.title || t.destination)}</span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-1.5 text-[11px] text-slate-500">
+                            <span><i class="fa-solid fa-location-dot text-blue-500 mr-0.5"></i>${escapeHtml(t.destination)}</span>
+                            <span>•</span>
+                            <span>${t.days?.length || t.daysCount} 天</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.selectTrip = function(tripId) {
+            currentTripId = tripId;
+            currentDayIndex = 0;
+            renderTripSidebar();
+            renderCurrentTrip();
+            // 手機版自動收起側邊欄
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.getElementById('sidebarOverlay').classList.add('hidden');
+        };
+
+        function renderCurrentTrip() {
+            const trip = getCurrentTrip();
+            if (!trip) {
+                showEmptyState();
+                return;
+            }
+
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('itineraryWorkspace').classList.remove('hidden');
+
+            document.getElementById('tripTitle').textContent = trip.title || `${trip.destination} 旅遊行程`;
+            document.getElementById('tripSummary').textContent = trip.summary || `${trip.startDate} 出發 • ${trip.transport}`;
+            const nights = Math.max(0, trip.days.length - 1);
+            document.getElementById('tripBadge').textContent = trip.days.length > 1 ? `${trip.days.length} 天 ${nights} 夜` : `1 日遊`;
+            document.getElementById('tripStyleBadge').textContent = trip.pace || '精選自由行';
+
+            // 渲染已綁定航班資訊摘要列
+            const flightBar = document.getElementById('tripFlightSummaryBar');
+            const flightBadges = document.getElementById('tripFlightBadges');
+            if (trip.flights && (trip.flights.outbound || trip.flights.returnFlight)) {
+                flightBar.classList.remove('hidden');
+                const badgesHtml = [];
+                if (trip.flights.outbound) {
+                    const out = trip.flights.outbound;
+                    badgesHtml.push(`
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-50 text-sky-800 border border-sky-200 rounded-xl text-xs font-medium">
+                            <i class="fa-solid fa-plane-arrival text-sky-600"></i>
+                            <span class="font-bold">去程 ${escapeHtml(out.flightCode)}</span>
+                            <span>${escapeHtml(out.departureAirport)}→${escapeHtml(out.arrivalAirport)}</span>
+                            <span class="font-mono text-sky-700">${escapeHtml(out.departureTime)}-${escapeHtml(out.arrivalTime)}</span>
+                        </span>
+                    `);
+                }
+                if (trip.flights.returnFlight) {
+                    const ret = trip.flights.returnFlight;
+                    badgesHtml.push(`
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-xl text-xs font-medium">
+                            <i class="fa-solid fa-plane-departure text-indigo-600"></i>
+                            <span class="font-bold">回程 ${escapeHtml(ret.flightCode)}</span>
+                            <span>${escapeHtml(ret.departureAirport)}→${escapeHtml(ret.arrivalAirport)}</span>
+                            <span class="font-mono text-indigo-700">${escapeHtml(ret.departureTime)}-${escapeHtml(ret.arrivalTime)}</span>
+                        </span>
+                    `);
+                }
+                flightBadges.innerHTML = badgesHtml.join('');
+            } else {
+                flightBar.classList.add('hidden');
+                flightBadges.innerHTML = '';
+            }
+
+            // 渲染天數分頁按鈕
+            const tabsContainer = document.getElementById('dayTabsContainer');
+            tabsContainer.innerHTML = trip.days.map((day, idx) => {
+                const isSelected = idx === currentDayIndex;
+                return `
+                    <button onclick="switchDay(${idx})" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 ${isSelected ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                        <span>Day ${day.dayNumber}</span>
+                        <span class="text-[11px] font-normal opacity-80">${day.date ? day.date.slice(5) : ''}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // 渲染當日天氣與交通橫幅
+            const currentDay = trip.days[currentDayIndex] || trip.days[0];
+            document.getElementById('dayHeaderTitle').textContent = `第 ${currentDay.dayNumber} 天 • ${currentDay.date || ''}`;
+            document.getElementById('dayTempBadge').textContent = currentDay.weatherSummary || '晴時多雲';
+            document.getElementById('dayWeatherAdvice').textContent = currentDay.weatherAdvice || '請留意隨身物品與交通接駁時間。';
+            document.getElementById('dayTransitSummary').innerHTML = `<i class="fa-solid fa-train-subway mr-1"></i>${escapeHtml(currentDay.dailyTransitSummary || trip.transport)}`;
+
+            const weatherIconMap = {
+                'sun': 'fa-sun text-amber-200',
+                'cloud-sun': 'fa-cloud-sun text-amber-100',
+                'cloud': 'fa-cloud text-slate-100',
+                'rain': 'fa-cloud-showers-heavy text-sky-200',
+                'snow': 'fa-snowflake text-white'
+            };
+            const iconClass = weatherIconMap[currentDay.weatherIcon] || 'fa-cloud-sun text-amber-100';
+            document.getElementById('dayWeatherIcon').innerHTML = `<i class="fa-solid ${iconClass}"></i>`;
+
+            // 渲染時間軸景點卡片
+            const timelineEl = document.getElementById('timelineContainer');
+            if (!currentDay.activities || currentDay.activities.length === 0) {
+                timelineEl.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 text-slate-500">
+                        <p class="font-medium">這一天目前沒有安排任何景點</p>
+                        <p class="text-xs mt-1">點擊上方「手動新增景點」或「AI 推薦順路景點」來豐富行程吧！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            timelineEl.innerHTML = currentDay.activities.map((act, index) => {
+                const isLast = index === currentDay.activities.length - 1;
+                const nextAct = !isLast ? currentDay.activities[index + 1] : null;
+                const catColors = {
+                    '景點觀光': 'bg-blue-50 text-blue-700 border-blue-200',
+                    '在地美食': 'bg-orange-50 text-orange-700 border-orange-200',
+                    '購物逛街': 'bg-pink-50 text-pink-700 border-pink-200',
+                    '咖啡休憩': 'bg-amber-50 text-amber-800 border-amber-200',
+                    '戶外自然': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                    '室內展館': 'bg-purple-50 text-purple-700 border-purple-200'
+                };
+                const badgeStyle = catColors[act.category] || 'bg-slate-100 text-slate-700 border-slate-200';
+
+                return `
+                    <div class="relative">
+                        <!-- 景點主卡片 -->
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm hover:shadow-md transition group">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div class="flex items-start gap-3.5">
+                                    <!-- 時間標籤 -->
+                                    <div class="bg-slate-900 text-white rounded-xl px-3 py-2 text-center shrink-0 min-w-[76px]">
+                                        <div class="text-xs font-bold">${escapeHtml(act.startTime)}</div>
+                                        <div class="text-[10px] text-slate-400 my-0.5">|</div>
+                                        <div class="text-[11px] text-slate-300">${escapeHtml(act.endTime)}</div>
+                                    </div>
+                                    <!-- 景點詳細內容 -->
+                                    <div>
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[11px] font-bold flex items-center justify-center">${index + 1}</span>
+                                            <h5 class="font-bold text-base sm:text-lg text-slate-900">${escapeHtml(act.name)}</h5>
+                                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold border ${badgeStyle}">${escapeHtml(act.category)}</span>
+                                        </div>
+                                        <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(act.description)}</p>
+                                        <div class="flex items-center gap-3 mt-2.5 text-xs text-slate-500 flex-wrap">
+                                            <span><i class="fa-regular fa-clock text-blue-500 mr-1"></i>停留 ${escapeHtml(act.duration)}</span>
+                                            <span><i class="fa-solid fa-cloud-sun text-amber-500 mr-1"></i>${escapeHtml(act.weatherSuitability || '全天候適宜')}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 地圖與刪除按鈕組 -->
+                                <div class="flex items-center gap-1.5 self-end sm:self-start shrink-0">
+                                    <button onclick="openSpotOnMap(${index})" class="px-3 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition flex items-center gap-1" title="在 Google 地圖查看位置與前往方式">
+                                        <i class="fa-solid fa-location-dot"></i> 地圖
+                                    </button>
+                                    <button onclick="deleteActivity('${act.id}')" class="px-3 py-1.5 text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition flex items-center gap-1" title="刪除此景點">
+                                        <i class="fa-solid fa-trash-can"></i> 刪除
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 交通接駁指示器 (含一鍵顯示如何前往路線) -->
+                        ${!isLast ? `
+                            <div class="ml-8 sm:ml-11 my-2 pl-4 border-l-2 border-dashed border-blue-300 py-1.5 flex items-center gap-2 flex-wrap text-xs text-slate-600">
+                                <span class="px-2.5 py-1 bg-blue-50 text-blue-700 rounded-lg font-medium border border-blue-100 inline-flex items-center gap-1.5">
+                                    <i class="fa-solid fa-person-walking-arrow-right"></i>
+                                    ${escapeHtml(act.transitToNext || '前往下一站')}
+                                </span>
+                                <button onclick="openRouteOnMap(${index}, ${index + 1})" class="px-2.5 py-1 bg-white hover:bg-teal-50 text-teal-700 border border-teal-200 rounded-lg font-semibold shadow-2xs transition inline-flex items-center gap-1.5" title="顯示從「${escapeHtml(act.name)}」前往「${escapeHtml(nextAct?.name || '')}」的 Google 地圖路線">
+                                    <i class="fa-solid fa-diamond-turn-right text-teal-600"></i> 如何前往 (${escapeHtml(nextAct?.name || '下一站')})
+                                </button>
+                            </div>
+                        ` : `
+                            <div class="ml-8 sm:ml-11 mt-2 pl-4 border-l-2 border-dotted border-slate-300 py-1 text-xs text-slate-400">
+                                <i class="fa-solid fa-flag-checkered mr-1"></i> ${escapeHtml(act.transitToNext || '當日行程圓滿結束')}
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.switchDay = function(idx) {
+            currentDayIndex = idx;
+            closeGoogleMapPanel();
+            renderCurrentTrip();
+        };
+
+        // ==========================================
+        // 5.5 Google 地圖位置與「如何前往」路線導覽控制
+        // ==========================================
+        let activeMapState = {
+            mode: 'place', // 'place' | 'directions' | 'overview'
+            originQuery: '',
+            destQuery: '',
+            originName: '',
+            destName: '',
+            travelMode: 'transit' // 'transit' | 'walking' | 'driving'
+        };
+
+        function inferTravelModeFromText(transitText, defaultTransport) {
+            const combined = `${transitText || ''} ${defaultTransport || ''}`;
+            if (/步行|走路|散步|徒步/.test(combined) && !/地鐵|捷運|公車|巴士|火車|計程車|開車/.test(transitText || '')) {
+                return 'walking';
+            }
+            if (/自駕|開車|計程車|包車|uber|taxi/i.test(combined)) {
+                return 'driving';
+            }
+            return 'transit';
+        }
+
+        function updateGoogleMapDisplay() {
+            const panel = document.getElementById('googleMapPanel');
+            const iframe = document.getElementById('googleMapIframe');
+            const titleEl = document.getElementById('mapPanelTitle');
+            const subtitleEl = document.getElementById('mapPanelSubtitle');
+            const modeGroup = document.getElementById('mapTravelModeGroup');
+            const extLink = document.getElementById('externalGoogleMapsLink');
+
+            panel.classList.remove('hidden');
+
+            if (activeMapState.mode === 'directions') {
+                modeGroup.classList.remove('hidden');
+                subtitleEl.textContent = 'Google 地圖路線規劃（起點 → 終點）';
+                titleEl.textContent = `${activeMapState.originName}  ➔  ${activeMapState.destName}`;
+
+                // 更新交通方式按鈕高亮
+                ['transit', 'walking', 'driving'].forEach(m => {
+                    const btn = document.getElementById('mapMode' + m.charAt(0).toUpperCase() + m.slice(1));
+                    if (btn) {
+                        btn.className = m === activeMapState.travelMode
+                            ? 'px-2.5 py-1 rounded-lg bg-blue-600 text-white font-semibold transition'
+                            : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition';
+                    }
+                });
+
+                const dirFlagMap = { transit: 'r', walking: 'w', driving: 'd' };
+                const dirFlag = dirFlagMap[activeMapState.travelMode] || 'r';
+                const embedUrl = `https://maps.google.com/maps?saddr=${encodeURIComponent(activeMapState.originQuery)}&daddr=${encodeURIComponent(activeMapState.destQuery)}&dirflg=${dirFlag}&hl=zh-TW&output=embed`;
+                const externalUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(activeMapState.originQuery)}&destination=${encodeURIComponent(activeMapState.destQuery)}&travelmode=${activeMapState.travelMode}`;
+
+                iframe.src = embedUrl;
+                extLink.href = externalUrl;
+            } else {
+                modeGroup.classList.add('hidden');
+                subtitleEl.textContent = activeMapState.mode === 'overview' ? '當日旅遊區域地圖總覽' : '景點位置與周邊資訊';
+                titleEl.textContent = activeMapState.destName;
+
+                const embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(activeMapState.destQuery)}&hl=zh-TW&z=14&output=embed`;
+                const externalUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(activeMapState.destQuery)}`;
+
+                iframe.src = embedUrl;
+                extLink.href = externalUrl;
+            }
+
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        window.openSpotOnMap = function(actIndex) {
+            const trip = getCurrentTrip();
+            if (!trip) return;
+            const day = trip.days[currentDayIndex];
+            const act = day?.activities?.[actIndex];
+            if (!act) return;
+
+            // 若有前一站，直接預設顯示「如何從前一站前往此景點」；若是第一站則顯示景點定位
+            if (actIndex > 0) {
+                openRouteOnMap(actIndex - 1, actIndex);
+                return;
+            }
+
+            activeMapState = {
+                mode: 'place',
+                originQuery: '',
+                destQuery: `${trip.destination} ${act.name}`,
+                originName: '',
+                destName: `第 1 站：${act.name}（${trip.destination}）`,
+                travelMode: 'transit'
+            };
+            updateGoogleMapDisplay();
+        };
+
+        window.openRouteOnMap = function(fromIndex, toIndex) {
+            const trip = getCurrentTrip();
+            if (!trip) return;
+            const day = trip.days[currentDayIndex];
+            const fromAct = day?.activities?.[fromIndex];
+            const toAct = day?.activities?.[toIndex];
+            if (!fromAct || !toAct) return;
+
+            const inferredMode = inferTravelModeFromText(fromAct.transitToNext, trip.transport);
+            activeMapState = {
+                mode: 'directions',
+                originQuery: `${trip.destination} ${fromAct.name}`,
+                destQuery: `${trip.destination} ${toAct.name}`,
+                originName: fromAct.name,
+                destName: toAct.name,
+                travelMode: inferredMode
+            };
+            updateGoogleMapDisplay();
+        };
+
+        window.openDayOverviewMap = function() {
+            const trip = getCurrentTrip();
+            if (!trip) return;
+            const day = trip.days[currentDayIndex];
+            const firstSpot = day?.activities?.[0]?.name || '';
+            const query = firstSpot ? `${trip.destination} ${firstSpot}` : trip.destination;
+
+            activeMapState = {
+                mode: 'overview',
+                originQuery: '',
+                destQuery: query,
+                originName: '',
+                destName: `Day ${day.dayNumber} • ${trip.destination} 行程區域地圖`,
+                travelMode: 'transit'
+            };
+            updateGoogleMapDisplay();
+        };
+
+        window.switchMapTravelMode = function(mode) {
+            activeMapState.travelMode = mode;
+            updateGoogleMapDisplay();
+        };
+
+        window.closeGoogleMapPanel = function() {
+            const panel = document.getElementById('googleMapPanel');
+            const iframe = document.getElementById('googleMapIframe');
+            if (panel) panel.classList.add('hidden');
+            if (iframe) iframe.src = 'about:blank';
+        };
+
+        // ==========================================
+        // 6. 互動式日曆日期區間選擇器與輔助工具
+        // ==========================================
+        let calViewYear = new Date().getFullYear();
+        let calViewMonth = new Date().getMonth(); // 0-11
+        let calStartDate = null; // YYYY-MM-DD
+        let calEndDate = null;   // YYYY-MM-DD
+        let calHoverDate = null; // YYYY-MM-DD
+        let calSelectingEnd = false; // true 表示已選起點，等待點選終點
+
+        function formatDateISO(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function parseLocalDate(isoStr) {
+            const [y, m, d] = isoStr.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function formatDisplayWithWeekday(isoStr) {
+            if (!isoStr) return '請點選日期';
+            const d = parseLocalDate(isoStr);
+            const weeks = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+            return `${isoStr} (${weeks[d.getDay()]})`;
+        }
+
+        function diffDaysInclusive(startIso, endIso) {
+            const s = parseLocalDate(startIso);
+            const e = parseLocalDate(endIso);
+            const msPerDay = 24 * 60 * 60 * 1000;
+            return Math.round((e - s) / msPerDay) + 1;
+        }
+
+        function initCalendarSelection() {
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const defaultEnd = new Date(tomorrow);
+            defaultEnd.setDate(tomorrow.getDate() + 2); // 預設 3 天 2 夜
+
+            calStartDate = formatDateISO(tomorrow);
+            calEndDate = formatDateISO(defaultEnd);
+            calViewYear = tomorrow.getFullYear();
+            calViewMonth = tomorrow.getMonth();
+            calSelectingEnd = false;
+            calHoverDate = null;
+
+            syncCalendarInputsAndUI();
+            renderCalendarGrid();
+        }
+
+        function syncCalendarInputsAndUI() {
+            const effectiveEnd = calEndDate || calStartDate;
+            const totalDays = calStartDate && effectiveEnd ? diffDaysInclusive(calStartDate, effectiveEnd) : 1;
+            const nights = Math.max(0, totalDays - 1);
+
+            document.getElementById('inputStartDate').value = calStartDate || '';
+            document.getElementById('inputEndDate').value = effectiveEnd || '';
+            document.getElementById('inputDays').value = totalDays;
+
+            const startBox = document.getElementById('startDateBox');
+            const endBox = document.getElementById('endDateBox');
+
+            document.getElementById('displayStartDate').textContent = formatDisplayWithWeekday(calStartDate);
+
+            if (calSelectingEnd) {
+                document.getElementById('displayEndDate').innerHTML = `<span class="text-amber-600 animate-pulse">請點選結束日期...</span>`;
+                if (startBox) startBox.className = 'border-r border-slate-100 pr-2 rounded-lg p-1 transition';
+                if (endBox) endBox.className = 'pl-2 rounded-lg p-1 bg-amber-50 ring-1 ring-amber-300 transition';
+            } else {
+                document.getElementById('displayEndDate').textContent = formatDisplayWithWeekday(effectiveEnd);
+                if (startBox) startBox.className = 'border-r border-slate-100 pr-2 rounded-lg p-1 transition';
+                if (endBox) endBox.className = 'pl-2 rounded-lg p-1 bg-blue-50/60 transition';
+            }
+
+            const badgeText = calSelectingEnd
+                ? `已選出發日，請選回程日`
+                : (totalDays > 1 ? `${totalDays} 天 ${nights} 夜（共 ${totalDays} 天）` : `1 天（單日來回）`);
+            document.getElementById('calendarDurationBadge').textContent = badgeText;
+        }
+
+        window.changeCalendarMonth = function(delta) {
+            calViewMonth += delta;
+            if (calViewMonth > 11) {
+                calViewMonth = 0;
+                calViewYear++;
+            } else if (calViewMonth < 0) {
+                calViewMonth = 11;
+                calViewYear--;
+            }
+            renderCalendarGrid();
+        };
+
+        window.handleCalendarDateClick = function(isoStr) {
+            if (!calSelectingEnd) {
+                // 尚未進入選終點狀態（或已完成上一段起訖選取）：設定新的出發日期並清除舊結束日期
+                calStartDate = isoStr;
+                calEndDate = null;
+                calSelectingEnd = true;
+                calHoverDate = isoStr;
+                document.getElementById('calendarHintText').innerHTML = `<span class="text-blue-600 font-semibold">出發日已設為 ${isoStr}，請直接點選結束日期（同日點兩下為 1 日遊）</span>`;
+            } else if (isoStr < calStartDate) {
+                // 若點選的日期早於出發日，平滑重設該日期為新的出發日期並繼續等待結束日期
+                calStartDate = isoStr;
+                calEndDate = null;
+                calSelectingEnd = true;
+                calHoverDate = isoStr;
+                document.getElementById('calendarHintText').innerHTML = `<span class="text-blue-600 font-semibold">已將出發日更新為 ${isoStr}，請點選結束日期</span>`;
+            } else {
+                // 點選在出發日當天或之後：完成結束日期設定
+                let start = calStartDate;
+                let end = isoStr;
+                const days = diffDaysInclusive(start, end);
+                if (days > 14) {
+                    showToast("單次 AI 行程規劃最多支援 14 天，已自動為您調整為 14 天", "info");
+                    const s = parseLocalDate(start);
+                    const maxEnd = new Date(s);
+                    maxEnd.setDate(s.getDate() + 13);
+                    end = formatDateISO(maxEnd);
+                }
+                calStartDate = start;
+                calEndDate = end;
+                calSelectingEnd = false;
+                calHoverDate = null;
+                const finalDays = diffDaysInclusive(start, end);
+                document.getElementById('calendarHintText').innerHTML = `<span class="text-emerald-600 font-semibold">已選定 ${start} 至 ${end}（共 ${finalDays} 天），點選任意日期可重新規劃</span>`;
+            }
+            syncCalendarInputsAndUI();
+            renderCalendarGrid();
+        };
+
+        window.handleCalendarDateHover = function(isoStr) {
+            if (!calSelectingEnd) return;
+            if (calHoverDate === isoStr) return;
+            calHoverDate = isoStr;
+            renderCalendarGrid();
+        };
+
+        window.handleCalendarMouseLeave = function() {
+            if (!calSelectingEnd) return;
+            calHoverDate = calStartDate;
+            renderCalendarGrid();
+        };
+
+        function renderCalendarGrid() {
+            document.getElementById('calendarMonthTitle').textContent = `${calViewYear} 年 ${calViewMonth + 1} 月`;
+            const grid = document.getElementById('calendarDaysGrid');
+
+            const firstDayOfMonth = new Date(calViewYear, calViewMonth, 1).getDay();
+            const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+            const todayIso = formatDateISO(new Date());
+
+            // 計算目前視覺上的起訖區間（包含滑鼠懸停預覽；若懸停早於起點則僅高亮起點）
+            let rangeStart = calStartDate;
+            let rangeEnd = calEndDate;
+            if (calSelectingEnd && calStartDate) {
+                rangeStart = calStartDate;
+                rangeEnd = (calHoverDate && calHoverDate >= calStartDate) ? calHoverDate : calStartDate;
+            }
+
+            let html = '';
+            // 前置空白格
+            for (let i = 0; i < firstDayOfMonth; i++) {
+                html += `<div class="h-9"></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const currentIso = `${calViewYear}-${String(calViewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const isStart = Boolean(rangeStart && currentIso === rangeStart);
+                const isEnd = Boolean(rangeEnd && currentIso === rangeEnd);
+                const isInRange = Boolean(rangeStart && rangeEnd && currentIso > rangeStart && currentIso < rangeEnd);
+                const isToday = currentIso === todayIso;
+
+                let btnClass = 'h-9 w-full flex items-center justify-center text-xs font-medium transition-colors duration-150 relative cursor-pointer select-none ';
+                if (isStart && isEnd) {
+                    btnClass += calSelectingEnd
+                        ? 'bg-blue-600 text-white font-bold rounded-xl ring-2 ring-blue-300 shadow-sm'
+                        : 'bg-blue-600 text-white font-bold rounded-xl shadow-sm';
+                } else if (isStart) {
+                    btnClass += 'bg-blue-600 text-white font-bold rounded-l-xl shadow-sm';
+                } else if (isEnd) {
+                    btnClass += calSelectingEnd
+                        ? 'bg-blue-500 text-white font-bold rounded-r-xl ring-2 ring-blue-300 shadow-sm'
+                        : 'bg-indigo-600 text-white font-bold rounded-r-xl shadow-sm';
+                } else if (isInRange) {
+                    btnClass += calSelectingEnd
+                        ? 'bg-blue-100/80 text-blue-800 border-y border-dashed border-blue-300'
+                        : 'bg-blue-100 text-blue-900 font-semibold';
+                } else {
+                    btnClass += 'hover:bg-slate-100 text-slate-700 rounded-lg';
+                }
+
+                if (isToday && !isStart && !isEnd) {
+                    btnClass += ' ring-1 ring-blue-400 font-bold text-blue-600';
+                }
+
+                html += `
+                    <button type="button"
+                        data-date="${currentIso}"
+                        onclick="handleCalendarDateClick('${currentIso}')"
+                        onmouseenter="handleCalendarDateHover('${currentIso}')"
+                        class="${btnClass}">
+                        ${day}
+                    </button>
+                `;
+            }
+
+            grid.innerHTML = html;
+        }
+
+        window.openModal = (id) => document.getElementById(id).classList.remove('hidden');
+        window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+        window.openNewTripModal = () => {
+            pendingNewTripFlights = null;
+            document.getElementById('newOutboundFlightInput').value = '';
+            document.getElementById('newReturnFlightInput').value = '';
+            document.getElementById('newTripFlightPreview').classList.add('hidden');
+            document.getElementById('newTripFlightPreview').innerHTML = '';
+            initCalendarSelection();
+            openModal('newTripModal');
+        };
+
+        function showLoading(title, subtitle = "") {
+            document.getElementById('loadingTitle').textContent = title;
+            document.getElementById('loadingSubtitle').textContent = subtitle;
+            document.getElementById('aiLoadingOverlay').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('aiLoadingOverlay').classList.add('hidden');
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById('toastContainer');
+            const colors = {
+                success: "bg-emerald-600 text-white",
+                error: "bg-rose-600 text-white",
+                info: "bg-slate-900 text-white"
+            };
+            const icons = {
+                success: "fa-circle-check",
+                error: "fa-circle-exclamation",
+                info: "fa-circle-info"
+            };
+            const toast = document.createElement('div');
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto max-w-sm`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // 綁定全域按鈕事件
+        document.getElementById('newTripModalBtn').addEventListener('click', () => openNewTripModal());
+        document.getElementById('firebaseConfigBtn').addEventListener('click', () => openModal('firebaseConfigModal'));
+
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+            sidebar.classList.toggle('-translate-x-full');
+            sidebarOverlay.classList.toggle('hidden');
+        });
+        sidebarOverlay.addEventListener('click', () => {
+            sidebar.classList.add('-translate-x-full');
+            sidebarOverlay.classList.add('hidden');
+        });
+
+        window.openAddSpotModal = () => {
+            if (!getCurrentTrip()) return;
+            openModal('addSpotModal');
+        };
+
+        // ==========================================
+        // 7. 飛機航班代碼查詢與行程同步引擎
+        // ==========================================
+        const flightLookupSchema = {
+            type: "OBJECT",
+            properties: {
+                outbound: {
+                    type: "OBJECT",
+                    nullable: true,
+                    properties: {
+                        flightCode: { type: "STRING" },
+                        airline: { type: "STRING" },
+                        departureCity: { type: "STRING" },
+                        departureAirport: { type: "STRING", description: "機場代碼與名稱，如 HKG 香港國際機場" },
+                        arrivalCity: { type: "STRING", description: "抵達旅遊目的地城市名稱，如 日本東京、台灣台北" },
+                        arrivalAirport: { type: "STRING", description: "機場代碼與名稱，如 NRT 成田國際機場" },
+                        terminal: { type: "STRING", description: "起降航廈資訊，如 T1 / T2" },
+                        flightDate: { type: "STRING", description: "YYYY-MM-DD" },
+                        departureTime: { type: "STRING", description: "24小時制 HH:MM" },
+                        arrivalTime: { type: "STRING", description: "24小時制 HH:MM" },
+                        statusNote: { type: "STRING", description: "準點/延誤提醒或通關建議" }
+                    },
+                    required: ["flightCode", "airline", "departureCity", "departureAirport", "arrivalCity", "arrivalAirport", "terminal", "flightDate", "departureTime", "arrivalTime", "statusNote"]
+                },
+                returnFlight: {
+                    type: "OBJECT",
+                    nullable: true,
+                    properties: {
+                        flightCode: { type: "STRING" },
+                        airline: { type: "STRING" },
+                        departureCity: { type: "STRING" },
+                        departureAirport: { type: "STRING" },
+                        arrivalCity: { type: "STRING" },
+                        arrivalAirport: { type: "STRING" },
+                        terminal: { type: "STRING" },
+                        flightDate: { type: "STRING", description: "YYYY-MM-DD" },
+                        departureTime: { type: "STRING", description: "24小時制 HH:MM" },
+                        arrivalTime: { type: "STRING", description: "24小時制 HH:MM" },
+                        statusNote: { type: "STRING" }
+                    },
+                    required: ["flightCode", "airline", "departureCity", "departureAirport", "arrivalCity", "arrivalAirport", "terminal", "flightDate", "departureTime", "arrivalTime", "statusNote"]
+                }
+            }
+        };
+
+        async function resolveFlightCodesWithAI(outboundCode, returnCode, refStartDate, refEndDate, refDestination = '') {
+            const prompt = `
+你是一位航空資訊與旅遊交通專家。請查詢並解析以下真實商業航班代碼的航線、航空公司、起降機場、航廈與表定時刻表：
+- 去程航班代碼：${outboundCode || '無'}（參考日期：${refStartDate}）
+- 回程航班代碼：${returnCode || '無'}（參考日期：${refEndDate}）
+- 參考旅遊目的地：${refDestination || '請根據去程航班抵達機場自動判斷城市'}
+
+要求：
+1. 若有提供去程航班代碼，請輸出 outbound 物件，精準對應真實航空公司（如 CX 國泰、BR 長榮、CI 華航、JX 星宇、JL 日航、NH 全日空、SQ 新航等）與該班號實際飛航的起降機場與合理時刻。
+2. 若有提供回程航班代碼，請輸出 returnFlight 物件；若未提供則設為 null。
+3. arrivalCity 請填寫清楚的旅遊目的地城市（例如「日本東京」、「台灣台北」、「韓國首爾」、「日本大阪」）。
+4. 所有描述請使用繁體中文。
+`;
+            return await callGeminiJSON(prompt, flightLookupSchema);
+        }
+
+        function renderFlightCardHTML(label, badgeColor, flight) {
+            if (!flight) return '';
+            return `
+                <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${badgeColor}">${label}</span>
+                            <span class="font-bold text-sm text-slate-900">${escapeHtml(flight.airline)} ${escapeHtml(flight.flightCode)}</span>
+                            <span class="text-xs text-slate-500 font-mono">${escapeHtml(flight.flightDate)}</span>
+                        </div>
+                        <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-md text-[11px] font-semibold">${escapeHtml(flight.statusNote || '正常起降')}</span>
+                    </div>
+                    <div class="grid grid-cols-3 items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-100 text-xs">
+                        <div>
+                            <div class="font-bold text-base text-slate-900 font-mono">${escapeHtml(flight.departureTime)}</div>
+                            <div class="text-slate-600 truncate" title="${escapeHtml(flight.departureAirport)}">${escapeHtml(flight.departureAirport)}</div>
+                        </div>
+                        <div class="text-center text-slate-400">
+                            <div class="text-[10px] font-medium text-sky-600">${escapeHtml(flight.terminal || '')}</div>
+                            <div class="flex items-center justify-center gap-1 my-0.5">
+                                <span class="h-[1px] w-6 bg-slate-300"></span>
+                                <i class="fa-solid fa-plane text-sky-500 text-xs"></i>
+                                <span class="h-[1px] w-6 bg-slate-300"></span>
+                            </div>
+                            <div class="text-[10px]">直飛航段</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-bold text-base text-slate-900 font-mono">${escapeHtml(flight.arrivalTime)}</div>
+                            <div class="text-slate-600 truncate" title="${escapeHtml(flight.arrivalAirport)}">${escapeHtml(flight.arrivalAirport)}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildFlightPromptContext(flights, totalDays) {
+            if (!flights || (!flights.outbound && !flights.returnFlight)) return '';
+            let txt = '\n【已綁定航班時刻限制】\n';
+            if (flights.outbound) {
+                const o = flights.outbound;
+                txt += `- 去程航班 ${o.airline} ${o.flightCode}：${o.departureTime} 從 ${o.departureAirport} 起飛，${o.arrivalTime} 抵達 ${o.arrivalAirport} (${o.terminal || ''})。第 1 天行程必須包含機場入境與市區接駁，並確保所有市區景點排在抵達時間 + 60~90 分鐘之後。\n`;
+            }
+            if (flights.returnFlight) {
+                const r = flights.returnFlight;
+                txt += `- 回程航班 ${r.airline} ${r.flightCode}：${r.departureTime} 從 ${r.departureAirport} 起飛 (${r.terminal || ''})。最後一天（第 ${totalDays} 天）必須在起飛前 2.5~3 小時前往機場報到，不可安排會趕不上飛機的晚間行程。\n`;
+            }
+            return txt;
+        }
+
+        // 在「建立新行程」彈窗中查詢航班並自動帶入目的地與日曆
+        window.lookupFlightsForNewTrip = async function() {
+            const outCode = document.getElementById('newOutboundFlightInput').value.trim().toUpperCase();
+            const retCode = document.getElementById('newReturnFlightInput').value.trim().toUpperCase();
+            if (!outCode && !retCode) {
+                showToast("請至少輸入去程或回程航班代碼", "error");
+                return;
+            }
+
+            const startRef = document.getElementById('inputStartDate').value || formatDateISO(new Date());
+            const endRef = document.getElementById('inputEndDate').value || startRef;
+
+            showLoading("正在查詢航班資訊...", `解析 ${[outCode, retCode].filter(Boolean).join(' / ')} 航線與時刻表`);
+            try {
+                const result = await resolveFlightCodesWithAI(outCode, retCode, startRef, endRef);
+                pendingNewTripFlights = result;
+
+                // 自動帶入目的地
+                if (result.outbound?.arrivalCity) {
+                    document.getElementById('inputDestination').value = result.outbound.arrivalCity;
+                } else if (result.returnFlight?.departureCity) {
+                    document.getElementById('inputDestination').value = result.returnFlight.departureCity;
+                }
+
+                // 若航班包含有效日期則同步更新日曆
+                if (result.outbound?.flightDate && /^\d{4}-\d{2}-\d{2}$/.test(result.outbound.flightDate)) {
+                    calStartDate = result.outbound.flightDate;
+                    const sObj = parseLocalDate(calStartDate);
+                    calViewYear = sObj.getFullYear();
+                    calViewMonth = sObj.getMonth();
+                    if (result.returnFlight?.flightDate && /^\d{4}-\d{2}-\d{2}$/.test(result.returnFlight.flightDate) && result.returnFlight.flightDate >= calStartDate) {
+                        calEndDate = result.returnFlight.flightDate;
+                    } else if (!calEndDate || calEndDate < calStartDate) {
+                        const nextEnd = new Date(sObj);
+                        nextEnd.setDate(sObj.getDate() + 2);
+                        calEndDate = formatDateISO(nextEnd);
+                    }
+                    calSelectingEnd = false;
+                    syncCalendarInputsAndUI();
+                    renderCalendarGrid();
+                }
+
+                const previewEl = document.getElementById('newTripFlightPreview');
+                previewEl.classList.remove('hidden');
+                previewEl.innerHTML = `
+                    ${result.outbound ? `<div class="flex items-center justify-between text-sky-900"><span><i class="fa-solid fa-plane-arrival text-sky-600 mr-1"></i><b>去程 ${escapeHtml(result.outbound.flightCode)}</b> (${escapeHtml(result.outbound.airline)})</span><span class="font-mono font-bold">${escapeHtml(result.outbound.departureTime)} → ${escapeHtml(result.outbound.arrivalTime)}</span></div>` : ''}
+                    ${result.returnFlight ? `<div class="flex items-center justify-between text-indigo-900"><span><i class="fa-solid fa-plane-departure text-indigo-600 mr-1"></i><b>回程 ${escapeHtml(result.returnFlight.flightCode)}</b> (${escapeHtml(result.returnFlight.airline)})</span><span class="font-mono font-bold">${escapeHtml(result.returnFlight.departureTime)} → ${escapeHtml(result.returnFlight.arrivalTime)}</span></div>` : ''}
+                    <div class="text-[11px] text-emerald-600 font-medium pt-0.5"><i class="fa-solid fa-check mr-1"></i>已自動帶入目的地與起降時間限制</div>
+                `;
+                showToast("已帶入航班資訊與目的地！", "success");
+            } catch (err) {
+                showToast("航班查詢失敗：" + err.message, "error");
+            } finally {
+                hideLoading();
+            }
+        };
+
+        // 開啟現有行程的「航班查詢更新」視窗
+        window.openFlightSyncModal = function() {
+            const trip = getCurrentTrip();
+            if (!trip) return;
+
+            pendingSyncTripFlights = trip.flights ? JSON.parse(JSON.stringify(trip.flights)) : null;
+            document.getElementById('syncOutboundCode').value = trip.flights?.outbound?.flightCode || '';
+            document.getElementById('syncReturnCode').value = trip.flights?.returnFlight?.flightCode || '';
+            document.getElementById('syncOutboundDateHint').textContent = `Day 1 日期：${trip.days[0]?.date || trip.startDate}`;
+            document.getElementById('syncReturnDateHint').textContent = `末日 (Day ${trip.days.length}) 日期：${trip.days[trip.days.length - 1]?.date || trip.endDate}`;
+
+            const resultBox = document.getElementById('flightLookupResultContainer');
+            const applyBox = document.getElementById('flightApplyActions');
+            if (pendingSyncTripFlights && (pendingSyncTripFlights.outbound || pendingSyncTripFlights.returnFlight)) {
+                resultBox.classList.remove('hidden');
+                applyBox.classList.remove('hidden');
+                resultBox.innerHTML =
+                    renderFlightCardHTML('去程航班', 'bg-sky-100 text-sky-700', pendingSyncTripFlights.outbound) +
+                    renderFlightCardHTML('回程航班', 'bg-indigo-100 text-indigo-700', pendingSyncTripFlights.returnFlight);
+            } else {
+                resultBox.classList.add('hidden');
+                applyBox.classList.add('hidden');
+                resultBox.innerHTML = '';
+            }
+
+            openModal('flightSyncModal');
+        };
+
+        // 在現有行程中查詢最新航班動態
+        window.queryFlightDetailsForExistingTrip = async function() {
+            const trip = getCurrentTrip();
+            if (!trip) return;
+
+            const outCode = document.getElementById('syncOutboundCode').value.trim().toUpperCase();
+            const retCode = document.getElementById('syncReturnCode').value.trim().toUpperCase();
+            if (!outCode && !retCode) {
+                showToast("請輸入至少一組去程或回程航班代碼", "error");
+                return;
+            }
+
+            const day1Date = trip.days[0]?.date || trip.startDate;
+            const lastDayDate = trip.days[trip.days.length - 1]?.date || trip.endDate;
+
+            showLoading("正在查詢最新航班時刻與動態...", `連線查詢 ${[outCode, retCode].filter(Boolean).join(' / ')}`);
+            try {
+                const res = await resolveFlightCodesWithAI(outCode, retCode, day1Date, lastDayDate, trip.destination);
+                pendingSyncTripFlights = res;
+
+                const resultBox = document.getElementById('flightLookupResultContainer');
+                const applyBox = document.getElementById('flightApplyActions');
+                resultBox.classList.remove('hidden');
+                applyBox.classList.remove('hidden');
+                resultBox.innerHTML =
+                    renderFlightCardHTML('去程航班', 'bg-sky-100 text-sky-700', res.outbound) +
+                    renderFlightCardHTML('回程航班', 'bg-indigo-100 text-indigo-700', res.returnFlight);
+
+                showToast("航班資訊查詢完成！請選擇下方的行程更新方式", "success");
+            } catch (err) {
+                showToast("查詢航班失敗：" + err.message, "error");
+            } finally {
+                hideLoading();
+            }
+        };
+
+        // 將查詢到的航班資訊套用至現有行程並同步 Firebase
+        window.applyFlightsToCurrentTrip = async function(mode) {
+            const trip = getCurrentTrip();
+            if (!trip || !pendingSyncTripFlights) return;
+
+            trip.flights = JSON.parse(JSON.stringify(pendingSyncTripFlights));
+            closeModal('flightSyncModal');
+
+            if (mode === 'all') {
+                await triggerAIReschedule('all');
+                return;
+            }
+
+            // mode === 'boundary': 僅調整 Day 1 (入境接駁) 與最後一天 (前往機場報到) 的時間軸
+            showLoading("正在依航班時刻更新首日與末日行程...", "AI 正在重新計算通關緩衝、機場交通與景點起訖時間");
+            try {
+                const boundarySchema = {
+                    type: "OBJECT",
+                    properties: {
+                        day1Activities: itinerarySchema.properties.days.items.properties.activities,
+                        lastDayActivities: itinerarySchema.properties.days.items.properties.activities
+                    },
+                    required: ["day1Activities", "lastDayActivities"]
+                };
+
+                const day1 = trip.days[0];
+                const lastDay = trip.days[trip.days.length - 1];
+                const flightContext = buildFlightPromptContext(trip.flights, trip.days.length);
+
+                const prompt = `
+你是一位專業旅遊行程規劃師。使用者更新了「${trip.destination}」的飛機航班資訊，請在不影響中間天數的情況下，調整第 1 天與最後一天的時間表：
+${flightContext}
+
+第 1 天 (${day1.date}) 現有活動清單：
+${JSON.stringify(day1.activities, null, 2)}
+
+最後一天 第 ${lastDay.dayNumber} 天 (${lastDay.date}) 現有活動清單：
+${JSON.stringify(lastDay.activities, null, 2)}
+
+調整規則：
+1. 若有去程航班：在第 1 天最前面加入或更新「搭乘 ${trip.flights.outbound?.airline || ''} ${trip.flights.outbound?.flightCode || ''} 抵達 ${trip.flights.outbound?.arrivalAirport || ''} 與入境接駁」，並將後續原有景點時間順延至「抵達時間 + 75 分鐘」之後（若時間過晚無法容納的景點可微調縮短停留時間）。
+2. 若有回程航班：確保最後一天的市區景點在「回程起飛時間前 2.5~3 小時」結束，並在最後一站安排「前往 ${trip.flights.returnFlight?.departureAirport || ''} 辦理登機手續 (${trip.flights.returnFlight?.flightCode || ''})」。
+3. 若第 1 天與最後一天為同一天（1 日遊），請同時兼顧去程抵達與回程起飛時間。
+4. 所有文字使用繁體中文。
+`;
+
+                const updated = await callGeminiJSON(prompt, boundarySchema);
+                updated.day1Activities.forEach((a, i) => { if (!a.id) a.id = `act_${Date.now()}_d1_${i}`; });
+                updated.lastDayActivities.forEach((a, i) => { if (!a.id) a.id = `act_${Date.now()}_dl_${i}`; });
+
+                trip.days[0].activities = updated.day1Activities;
+                if (trip.days.length > 1) {
+                    trip.days[trip.days.length - 1].activities = updated.lastDayActivities;
+                }
+
+                await saveTripToFirebase(trip);
+                renderCurrentTrip();
+                showToast("已依最新航班時刻更新行程並同步至 Firebase！", "success");
+            } catch (err) {
+                showToast("更新首末日行程失敗：" + err.message, "error");
+            } finally {
+                hideLoading();
+            }
+        };
+
+        // 啟動應用程式
+        initFirebase();
+    </script>
+</body>
+</html>
